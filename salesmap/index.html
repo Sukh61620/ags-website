@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AGS Sales Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Inter Tight",system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2430;background:#f5f6f8}
+#lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0f2742}
+#lock form{background:#fff;padding:28px;border-radius:12px;width:min(360px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#lock h1{margin:0 0 6px;font-size:20px}#lock p{margin:0 0 16px;color:#667;font-size:14px}
+#lock input[type=password]{width:100%;padding:10px;font:inherit;border:1px solid #ccd;border-radius:8px}
+#lock button{margin-top:12px;width:100%;padding:10px;font:inherit;font-weight:600;color:#fff;background:#1f5fa8;border:0;border-radius:8px;cursor:pointer}
+#lock label{display:flex;gap:6px;align-items:center;font-size:13px;color:#556;margin-top:10px}
+#err{color:#c62828;font-size:13px;min-height:18px;margin-top:8px}
+#app{display:none;height:100%;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid #e1e4ea;font-size:14px}
+header h1{font-size:17px;margin:0 10px 0 0}
+header label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+header select,header input[type=search]{font:inherit;padding:4px 6px;border:1px solid #ccd;border-radius:6px;background:#fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+#count{color:#667;font-size:12px}
+main{flex:1;display:flex;min-height:0}
+#map{flex:1;min-width:0}
+aside{width:380px;max-width:45vw;background:#fff;border-left:1px solid #e1e4ea;overflow:auto;padding:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid #ccd;background:#fff;cursor:pointer}
+.tabs button.on{background:#1d2430;color:#fff;border-color:#1d2430}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{border:1px solid #e1e4ea;border-radius:8px;padding:8px}.kpi .l{font-size:12px;color:#667}.kpi .v{font-size:22px;font-weight:600}
+.muted{color:#667;font-size:12px}
+h3{font-size:15px;margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px;border-bottom:1px solid #eef}
+.bar{display:grid;grid-template-columns:120px 1fr auto;gap:6px;align-items:center;font-size:13px;margin:5px 0}
+.track{height:9px;background:#e8eaef;border-radius:4px;overflow:hidden}.fill{height:100%}
+.co{border-top:1px solid #eef;padding:10px 0}.co:first-of-type{border-top:0}
+.pill{display:inline-block;font-size:11px;padding:0 7px;border-radius:999px;border:1px solid currentColor;margin-left:5px}
+.person{font-size:13px;margin:5px 0 0 10px}.person a{color:#1f5fa8}
+.leaflet-popup-content{font-size:13px}
+@media(max-width:800px){main{flex-direction:column}aside{width:auto;max-width:none;height:45%;border-left:0;border-top:1px solid #e1e4ea}}
+</style>
+</head>
+<body>
+<div id="lock"><form id="f">
+  <h1>AGS Sales Map</h1><p>Private. Enter the password to open.</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="Password" required>
+  <label><input type="checkbox" id="rem"> Remember on this device</label>
+  <button type="submit">Open map</button><div id="err"></div>
+</form></div>
+
+<div id="app">
+<header>
+  <h1>AGS Sales Map</h1>
+  <span id="layers"></span>
+  <label>Priority <select id="fPri"><option value="">All</option></select></label>
+  <label>Region <select id="fReg"><option value="">All</option></select></label>
+  <input type="search" id="fQ" placeholder="Find company or person">
+  <span id="count"></span>
+</header>
+<main>
+  <div id="map"></div>
+  <aside>
+    <div class="tabs"><button id="tPlace">Place</button><button id="tPlan" class="on">Plan</button></div>
+    <div id="pPlace" hidden><p class="muted">Click a pin to see the company and its contacts.</p></div>
+    <div id="pPlan"></div>
+  </aside>
+</main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+<script>
+(() => {
+const TYPES = [['Client', 'Clients', '#2e7d32', true], ['Past client', 'Past clients', '#8e44ad', true], ['Prospect', 'Prospects', '#1f6fc5', true], ['Archive 2024', 'Old Salesforce list', '#8a8f98', false]];
+const COL = Object.fromEntries(TYPES.map((t) => [t[0], t[2]]));
+const RANK = {'Client': 0, 'Past client': 1, 'Prospect': 2, 'Archive 2024': 3};
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const money = (v) => v == null ? '' : '$' + Math.round(Number(v)).toLocaleString('en-CA');
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+async function decrypt(pw) {
+  const enc = await (await fetch('data.json', {cache: 'no-store'})).json();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const gz = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(enc.iv)}, key, b64(enc.ct));
+  const txt = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return JSON.parse(txt);
+}
+
+async function open(pw, remember) {
+  $('err').textContent = 'Opening…';
+  try {
+    const data = await decrypt(pw);
+    if (remember) localStorage.setItem('agsSalesMapPw', pw);
+    $('lock').style.display = 'none'; $('app').style.display = 'flex';
+    start(data);
+  } catch (e) {
+    localStorage.removeItem('agsSalesMapPw');
+    $('err').textContent = 'Wrong password, or the map could not load.';
+  }
+}
+$('f').addEventListener('submit', (e) => { e.preventDefault(); open($('pw').value.trim(), $('rem').checked); });
+const saved = localStorage.getItem('agsSalesMapPw');
+if (saved) open(saved, true);
+
+function start(D) {
+  const st = {layers: new Set(TYPES.filter((t) => t[3]).map((t) => t[0])), pri: '', reg: '', q: ''};
+  const byPlace = new Map();
+  for (const r of D.people) { if (!r.place) continue; if (!byPlace.has(r.place)) byPlace.set(r.place, []); byPlace.get(r.place).push(r); }
+
+  // controls
+  for (const [t, label, col, on] of TYPES) {
+    const l = el('label'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = on;
+    cb.onchange = () => { cb.checked ? st.layers.add(t) : st.layers.delete(t); draw(); };
+    const d = el('span', 'dot'); d.style.background = col; l.append(cb, d, document.createTextNode(label)); $('layers').append(l);
+  }
+  const fill = (id, vals) => { for (const v of vals) $(id).append(new Option(v, v)); };
+  fill('fPri', [...new Set(D.places.map((p) => p.priority))].filter((v) => v && v !== '-').sort());
+  fill('fReg', [...new Set(D.places.map((p) => p.region))].filter(Boolean).sort());
+  $('fPri').onchange = (e) => { st.pri = e.target.value; draw(); };
+  $('fReg').onchange = (e) => { st.reg = e.target.value; draw(); };
+  let qt; $('fQ').oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value.trim().toLowerCase(); draw(); }, 200); };
+
+  // map
+  const map = L.map('map', {preferCanvas: true}).setView([43.65, -79.9], 8);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO'}).addTo(map);
+  const cluster = L.markerClusterGroup({maxClusterRadius: 45, showCoverageOnHover: false});
+  map.addLayer(cluster);
+
+  function visible() {
+    return D.places.filter((p) => {
+      if (!st.layers.has(p.type)) return false;
+      if (st.pri && p.priority !== st.pri) return false;
+      if (st.reg && p.region !== st.reg) return false;
+      if (st.q) {
+        if ((p.account + ' ' + p.city).toLowerCase().includes(st.q)) return true;
+        return (byPlace.get(p.id) || []).some((r) => (r.name + ' ' + r.email).toLowerCase().includes(st.q));
+      }
+      return true;
+    });
+  }
+  function draw() {
+    cluster.clearLayers();
+    const vis = visible();
+    const ms = vis.map((p) => {
+      const n = (byPlace.get(p.id) || []).length;
+      const m = L.circleMarker([p.lat + (Math.random() - .5) * 0.004, p.lon + (Math.random() - .5) * 0.004], {
+        radius: Math.min(11, 5 + Math.sqrt(n)), color: '#fff', weight: 1.5, fillColor: COL[p.type], fillOpacity: .95});
+      m.bindTooltip(p.account + ' · ' + p.city + (n ? ' · ' + n + ' contacts' : ''));
+      m.on('click', () => showPlace(p));
+      return m;
+    });
+    cluster.addLayers(ms);
+    $('count').textContent = vis.length + ' companies, ' + vis.reduce((s, p) => s + (byPlace.get(p.id) || []).length, 0) + ' contacts';
+    if (st.q && vis.length) map.fitBounds(L.latLngBounds(vis.map((p) => [p.lat, p.lon])).pad(0.3), {maxZoom: 12});
+  }
+
+  // side panel
+  const tab = (t) => { $('tPlace').classList.toggle('on', t === 'place'); $('tPlan').classList.toggle('on', t === 'plan'); $('pPlace').hidden = t !== 'place'; $('pPlan').hidden = t !== 'plan'; };
+  $('tPlace').onclick = () => tab('place'); $('tPlan').onclick = () => tab('plan');
+  const pill = (t, c) => { const s = el('span', 'pill', t); s.style.color = c; return s; };
+  function company(p, box) {
+    const co = el('div', 'co');
+    const h = el('div'); h.append(el('strong', null, p.account), pill(p.type === 'Archive 2024' ? 'Old SF list' : p.type, COL[p.type]));
+    if (p.priority && p.priority !== '-') h.append(pill('Priority ' + p.priority, '#667'));
+    co.append(h);
+    const meta = [p.city + (p.province ? ', ' + p.province : ''), p.status, p.last_touch ? 'Last email ' + p.last_touch : '', p.next_date ? 'Next action ' + p.next_date : '', p.hq ? 'Billing address' : ''].filter(Boolean).join(' · ');
+    co.append(el('div', 'muted', meta));
+    if (p.note) co.append(el('div', 'muted', p.note));
+    const ps = byPlace.get(p.id) || [];
+    for (const r of ps.slice(0, 50)) {
+      const d = el('div', 'person'); d.append(el('span', null, r.name + (r.title ? ', ' + r.title : '')));
+      if (r.email) { d.append(document.createTextNode(' · ')); const a = el('a', null, r.email); a.href = 'mailto:' + r.email; d.append(a); }
+      if (r.phone) d.append(document.createTextNode(' · ' + r.phone));
+      if (r.stage || r.last_touch) d.append(el('span', 'muted', ' · ' + [r.stage, r.last_touch ? 'last email ' + r.last_touch : ''].filter(Boolean).join(', ')));
+      co.append(d);
+    }
+    if (!ps.length) co.append(el('div', 'person muted', 'No contacts yet'));
+    box.append(co);
+  }
+  function showPlace(p) {
+    const box = $('pPlace'); box.replaceChildren();
+    company(p, box);
+    const others = visible().filter((q) => q !== p && Math.abs(q.lat - p.lat) < 0.01 && Math.abs(q.lon - p.lon) < 0.01).sort((a, b) => RANK[a.type] - RANK[b.type]);
+    if (others.length) { box.append(el('h3', null, 'Also in ' + p.city + ' (' + others.length + ')')); for (const q of others.slice(0, 40)) company(q, box); }
+    tab('place');
+  }
+  function plan() {
+    const box = $('pPlan'); const s = D.summary[0] || {};
+    const k = el('div', 'kpis');
+    for (const [l, v] of [['Billed latest week', s.current], ['Client targets', s.target], ['Weekly goal', s.goal], ['Still to find', s.gap_to_goal]]) { const c = el('div', 'kpi'); c.append(el('div', 'l', l), el('div', 'v', money(v))); k.append(c); }
+    box.append(k, el('div', 'muted', 'Billed latest week = billing tracker, before HST. Data built ' + D.built + '.'));
+    box.append(el('h3', null, 'Systems ($25K a week each)'));
+    const t = el('table'); for (const x of D.systems) { const r = t.insertRow(); r.insertCell().textContent = x.system; r.insertCell().textContent = money(x.threshold); r.insertCell().textContent = x.state; } box.append(t);
+    box.append(el('h3', null, 'Each client: latest week vs target'));
+    for (const x of D.plan.filter((x) => Number(x.target) > 0)) {
+      const row = el('div', 'bar'); row.title = x.next_step || '';
+      const tr = el('div', 'track'), f = el('div', 'fill'); const pct = Math.min(100, Number(x.current) / Number(x.target) * 100 || 0);
+      f.style.width = pct + '%'; f.style.background = pct >= 100 ? '#2e7d32' : pct >= 60 ? '#1f6fc5' : '#d98a00'; tr.append(f);
+      row.append(el('div', null, String(x.client).replace(/ (Inc\.?|Canada|Systems|Logistics|Transportation.*|Limited)$/i, '')), tr, el('div', 'muted', money(x.current) + ' / ' + money(x.target)));
+      box.append(row);
+    }
+    if (D.unplaced && D.unplaced.length) box.append(el('h3', null, 'No city yet (' + D.unplaced.length + ')'), el('div', 'muted', D.unplaced.map((x) => x.account).join(', ')));
+  }
+  plan(); draw();
+}
+})();
+</script>
+</body>
+</html>
