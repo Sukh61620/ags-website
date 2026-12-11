@@ -69,6 +69,27 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}
 .mut{color:var(--mut);font-size:12px}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid,.row2{grid-template-columns:1fr}#map{height:480px}}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.ans{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.ans .card{max-height:330px;display:flex;flex-direction:column}.ans .bd{overflow:auto;flex:1}
+.q{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 6px;border-bottom:1px solid #f0f2f5;font-size:13px;cursor:pointer;border-radius:6px}
+.ar:hover{background:#f5f8fc}.ar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar .x{grid-column:1/-1;color:var(--mut);font-size:12px}
+.ar .amt{font-weight:600;font-variant-numeric:tabular-nums}
+.badge{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.b-red{background:#fde8e8;color:#c62828}.b-amb{background:#fff4d6;color:#8a6200}.b-blue{background:#e6effa;color:var(--blue)}.b-green{background:#e3f4ea;color:#1e7a43}
+.funnel{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.funnel span{flex:1;min-width:70px;background:#f3f6fa;border-radius:8px;padding:6px 8px;font-size:11px;color:var(--mut)}.funnel b{display:block;font-size:18px;color:var(--ink)}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px}.split i{display:block;height:100%}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .22s ease;z-index:2000;display:flex;flex-direction:column}
+#drawer.open{transform:none}
+#drawer .hd{background:var(--navy);color:#fff;padding:16px 18px}#drawer .hd h3{margin:0;font-size:19px}#drawer .hd .m{color:#a9b8cc;font-size:12px;margin-top:4px}
+#drawer .cl{position:absolute;top:10px;right:12px;background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+#drawer .bd{overflow:auto;padding:14px 18px 30px;font-size:13px}
+#drawer h5{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.facts div{background:#f3f6fa;border-radius:8px;padding:8px}.facts small{display:block;color:var(--mut);font-size:11px}.facts b{font-size:15px}
+.ct{padding:7px 0;border-bottom:1px solid #f0f2f5}.ct a{color:var(--blue);text-decoration:none}
+.nx{background:#fff8e6;border-left:4px solid var(--amber);padding:8px 10px;border-radius:6px}
+#drawer ul{margin:0;padding-left:18px}#drawer li{margin:4px 0}
+@media(max-width:1100px){.ans{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -80,7 +101,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}
 </form></div>
 
 <div id="app">
-<div class="top"><h1>AGS Sales Map</h1><span class="sub" id="built"></span><span class="sp"></span><span class="sub">Zoom or pan the map, click a bar or a row: everything filters together.</span></div>
+<div class="top"><h1>AGS Sales Map</h1><span class="sub" id="built"></span><span class="sp"></span><span class="sub">Click any company, pin or row to open its profile. Zoom the map and everything filters with it.</span></div>
 <div class="wrap">
   <div class="kpis">
     <div class="kpi" style="--c:var(--green)"><div class="l">Billed latest week</div><div class="v" id="kBill"></div><div class="gbar"><i id="kBar"></i></div><div class="s" id="kBillS"></div></div>
@@ -91,6 +112,12 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}
     <div class="kpi" style="--c:var(--purple)"><div class="l">Contacts in view</div><div class="v" id="kPe"></div><div class="s" id="kPeS"></div></div>
   </div>
 
+  <div class="ans">
+    <div class="card"><div class="q">Who needs a call or email today?</div><div class="bd" id="aToday"></div>
+      <div class="q" style="margin-top:12px">What changed this week?</div><div class="bd" id="aChg"></div></div>
+    <div class="card"><div class="q">Where does the missing <span id="aGapT"></span> a week come from?</div><div id="aGap"></div><div class="bd" id="aGrow"></div></div>
+    <div class="card"><div class="q">Which prospects are closest, and where to sell next?</div><div class="funnel" id="aFun"></div><div class="bd" id="aPipe"></div></div>
+  </div>
   <div class="filters">
     <span id="chips"></span>
     <select id="fPri"><option value="">Any priority</option></select>
@@ -117,6 +144,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}
 </div>
 </div>
 
+<div id="drawer" role="dialog" aria-label="Company profile"><div class="hd"><button class="cl" id="drClose" aria-label="Close">×</button><h3 id="drT"></h3><div class="m" id="drM"></div></div><div class="bd" id="drB"></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
 <script>
@@ -191,7 +219,7 @@ function start(D) {
     const m = L.circleMarker([p.lat + (Math.random() - .5) * .003, p.lon + (Math.random() - .5) * .003],
       {radius: Math.min(12, 6 + Math.sqrt(p.n)), color: '#fff', weight: 2, fillColor: COL[p.type], fillOpacity: .95});
     m.bindTooltip(p.account + ' · ' + p.city);
-    m.bindPopup(() => popup(p), {maxWidth: 360});
+    m.on('click', () => openProfile(p.account, false));
     markers.set(p.id, m);
   }
   function popup(p) {
@@ -274,10 +302,95 @@ function start(D) {
       tr.insertCell().textContent = p.priority && p.priority !== '-' ? p.priority : '';
       const n = tr.insertCell(); n.className = 'num'; n.textContent = p.n;
       tr.insertCell().textContent = p.last_touch || '';
-      tr.onclick = () => { const m = markers.get(p.id); cluster.zoomToShowLayer(m, () => m.openPopup()); };
+      tr.onclick = () => openProfile(p.account, true);
     }
   }
   map.on('moveend', update);
+  // ---- answers + profiles (data from build_sales_answers.py)
+  const A = D.answers || {}, P = D.profiles || {};
+  const placeByAcct = new Map(D.places.map((p) => [p.account, p]));
+  const row = (box, title, right, sub, acct, badgeCls) => {
+    const r = el('div', 'ar'); r.append(el('b', null, title));
+    const rt = badgeCls ? el('span', 'badge ' + badgeCls, right) : el('span', 'amt', right); r.append(rt);
+    if (sub) r.append(el('div', 'x', sub));
+    if (acct) { r.onclick = () => openProfile(acct, true); r.title = 'Open ' + acct; }
+    box.append(r);
+  };
+  const empty = (box, t) => box.append(el('div', 'mut', t));
+  // today
+  const today = ((A.q3_contact_today || {}).rows || []).slice().sort((a, b) => (b.action === 'Reply') - (a.action === 'Reply') || (b.waiting_days || 0) - (a.waiting_days || 0));
+  today.forEach((r) => row($('aToday'), r.account, r.action + (r.waiting_days ? ' · ' + r.waiting_days + 'd' : ''), r.why + (r.last_subject ? ' · "' + r.last_subject + '"' : ''), r.account, r.action === 'Reply' ? 'b-red' : 'b-amb'));
+  if (!today.length) empty($('aToday'), 'Nobody is waiting on us today.');
+  const ch = A.q6_changes || {};
+  (ch.new_email_contacts || []).forEach((r) => row($('aChg'), r.name, 'new', r.account + ' · first email ' + r.first, r.account, 'b-green'));
+  (ch.lookups_updated || []).forEach((n) => row($('aChg'), n, 'researched', 'Company lookup updated', n, 'b-blue'));
+  if (!(ch.new_email_contacts || []).length && !(ch.lookups_updated || []).length) empty($('aChg'), 'No changes yet this week.');
+  // gap
+  const g = A.q1_gap || {};
+  if (g.gap != null) {
+    $('aGapT').textContent = money(g.gap);
+    const box = $('aGap'), sp = el('div', 'split'), tot = g.goal || 60000;
+    [[g.billing_now, '#2e9d57'], [g.growth_from_clients, '#1f6fc5'], [g.still_from_new_clients, '#e0a100']].forEach(([v, c]) => { const i = el('i'); i.style.width = (v / tot * 100) + '%'; i.style.background = c; sp.append(i); });
+    box.append(sp, el('div', 'mut', 'Green: billed now ' + money(g.billing_now) + ' · Blue: growing current clients ' + money(g.growth_from_clients) + ' · Amber: new clients still needed ' + money(g.still_from_new_clients)));
+    box.append(el('div', 'q', 'Clients to grow next, by dollars missing')); box.lastChild.style.marginTop = '10px';
+  }
+  ((A.q2_grow || {}).rows || []).forEach((r) => row($('aGrow'), r.client, '+' + money(r.gap) + '/wk', money(r.this_week) + ' now → ' + money(r.target) + (r.next_step ? ' · ' + r.next_step : ''), P[r.client] ? r.client : null));
+  // pipeline
+  const pl = A.q4_pipeline || {};
+  for (const k of ['In pipeline', 'Warm', 'New', 'Not contacted']) if (pl.counts && pl.counts[k] != null) { const s2 = el('span'); s2.append(el('b', null, fmt(pl.counts[k])), document.createTextNode(k)); $('aFun').append(s2); }
+  (pl.rows || []).filter((r) => r.stage !== 'Not contacted').slice(0, 12).forEach((r) => row($('aPipe'), r.account, r.stage, [r.city, r.priority && 'Priority ' + r.priority, r.ball === 'us' ? 'we owe a reply' : r.ball === 'them' ? 'waiting on them' : '', r.next_step].filter(Boolean).join(' · '), r.account, r.stage === 'Warm' || r.stage === 'In pipeline' ? 'b-green' : 'b-blue'));
+  const near = A.q5_near_clients || {};
+  if ((near.rows || []).length) {
+    const h = el('div', 'q', 'Sell next: ' + near.count + ' prospects near a client we already staff'); h.style.marginTop = '10px'; $('aPipe').append(h);
+    near.rows.slice(0, 15).forEach((r) => row($('aPipe'), r.account, r.priority ? 'Priority ' + r.priority : '', r.city + ' · ' + (r.km ? r.km + ' km from ' : 'same city as ') + r.near_client, r.account, 'b-blue'));
+  }
+
+  // profile drawer
+  const dr = $('drawer');
+  $('drClose').onclick = () => dr.classList.remove('open');
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dr.classList.remove('open'); });
+  const link = (txt) => { if (/^https:\/\//.test(txt)) { const a = el('a', null, txt.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)); a.href = txt; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; } return document.createTextNode(txt); };
+  function openProfile(acct, fly) {
+    const pl0 = placeByAcct.get(acct), pr = P[acct] || {};
+    if (fly && pl0) { const m = markers.get(pl0.id); map.setView([pl0.lat, pl0.lon], Math.max(map.getZoom(), 11)); }
+    const type = pr.type || (pl0 && pl0.type) || '';
+    $('drT').textContent = acct;
+    $('drM').textContent = [LBL[type] || type, pr.status || (pl0 && pl0.status), (pr.priority || (pl0 && pl0.priority)) && (pr.priority || pl0.priority) !== '-' ? 'Priority ' + (pr.priority || pl0.priority) : '', pr.region || (pl0 && pl0.region)].filter(Boolean).join(' · ');
+    const b = $('drB'); b.replaceChildren(); b.scrollTop = 0;
+    const sec = (t) => b.append(el('h5', null, t));
+    if (pr.next_step || pr.next_date) { const n = el('div', 'nx'); n.append(el('b', null, 'Next step: '), document.createTextNode((pr.next_step || '') + (pr.next_date ? ' (by ' + pr.next_date + ')' : ''))); b.append(n); }
+    const e = pr.email;
+    if (pr.billing && (pr.billing.this_week || pr.billing.target)) {
+      sec('Billing (before HST)'); const f = el('div', 'facts');
+      [['This week', money(pr.billing.this_week)], ['Target', money(pr.billing.target)], ['Gap', pr.billing.gap > 0 ? money(pr.billing.gap) : 'On target']].forEach(([k, v]) => { const d = el('div'); d.append(el('small', null, k), el('b', null, v)); f.append(d); });
+      b.append(f); if (pr.billing.plan_note) b.append(el('div', 'mut', pr.billing.plan_note));
+    }
+    sec('Email with us');
+    if (e && (e.n_in || e.n_out)) {
+      const f = el('div', 'facts');
+      [['Last email', e.last || '-'], ['From them / us', (e.n_in || 0) + ' / ' + (e.n_out || 0)], ['Ball is with', e.ball === 'us' ? 'Us' + (e.waiting_days ? ' (' + e.waiting_days + 'd)' : '') : e.ball === 'them' ? 'Them' : '-']].forEach(([k, v]) => { const d = el('div'); d.append(el('small', null, k), el('b', null, v)); f.append(d); });
+      b.append(f);
+      if (e.last_subject) b.append(el('div', 'mut', 'Latest subject: "' + e.last_subject + '" · first email ' + (e.first || '-')));
+      if (e.people && e.people.length) b.append(el('div', 'mut', 'Talking with: ' + e.people.join(', ')));
+    } else b.append(el('div', 'mut', 'No email with them found yet.'));
+    if (pr.summary) { sec('About'); b.append(el('div', null, pr.summary)); }
+    if (pr.agencies && pr.agencies.length) {
+      sec('Staffing agencies they use'); const ul = el('ul');
+      pr.agencies.forEach((a) => { const li = el('li'); li.append(el('b', null, a.agency)); if (a.evidence) li.append(document.createTextNode(': ' + a.evidence)); if (a.source) { li.append(el('br')); li.append(link(a.source)); } ul.append(li); }); b.append(ul);
+    }
+    const cts = pr.contacts || (pl0 ? pl0.ppl : []);
+    sec('Contacts (' + (pr.contacts_total || cts.length) + ')');
+    if (!cts.length) b.append(el('div', 'mut', 'No contacts yet.'));
+    cts.slice(0, 60).forEach((c) => { const d = el('div', 'ct'); d.append(el('b', null, c.name || '(no name)')); if (c.title) d.append(document.createTextNode(' · ' + c.title));
+      const l2 = el('div', 'mut'); if (c.email) { const a = el('a', null, c.email); a.href = 'mailto:' + c.email; l2.append(a); } if (c.phone) l2.append(document.createTextNode((c.email ? ' · ' : '') + String(c.phone).replace(/^'+/, ''))); if (c.city) l2.append(document.createTextNode(' · ' + c.city)); if (c.stage) l2.append(document.createTextNode(' · ' + c.stage)); d.append(l2); b.append(d); });
+    const sites = pr.sites || (pl0 ? [{city: pl0.city, province: pl0.province}] : []);
+    if (sites.length) { sec('Locations'); const ul = el('ul'); sites.forEach((x) => { const li = el('li'); li.append(el('b', null, x.name || x.city)); const t = [x.name ? x.city : '', x.province, x.address, x.what].filter(Boolean).join(' · '); if (t) li.append(document.createTextNode(' · ' + t)); ul.append(li); }); b.append(ul); }
+    if (pr.notes && pr.notes.length) { sec('Notes'); const ul = el('ul'); pr.notes.forEach((n) => ul.append(el('li', null, n))); b.append(ul); }
+    sec('Sources'); b.append(el('div', 'mut', pr.sources || (pl0 && pl0.sources) || '-'));
+    if (pr.lookup_sources && pr.lookup_sources.length) { const ul = el('ul'); pr.lookup_sources.forEach((u) => { const li = el('li'); li.append(link(u)); ul.append(li); }); b.append(ul); }
+    if (pr.lookup_updated) b.append(el('div', 'mut', 'Researched ' + pr.lookup_updated));
+    dr.classList.add('open');
+  }
 
   // ---- plan
   const s = D.summary[0] || {};
