@@ -148,6 +148,12 @@ details.site summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-it
 details.site summary::-webkit-details-marker{display:none}details.site summary:before{content:"▸";color:var(--mut);transition:transform .15s}details.site[open] summary:before{transform:rotate(90deg)}
 .goto{margin-left:auto;font-size:12px;color:var(--blue);text-decoration:none}
 .dept{margin:10px 0 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--blue)}
+.ans.two{grid-template-columns:1fr 1fr}
+.mc.nb{background:rgba(255,122,0,.9)}
+.ct.closed{opacity:.45}
+a.lk{display:inline-block;margin:12px 0 6px;background:var(--blue);color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600}
+#dcL ul{margin:6px 0 0;padding-left:18px;font-size:12px;max-height:220px;overflow:auto}#dcL li{margin:3px 0}
+@media(max-width:1100px){.ans.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -159,7 +165,7 @@ details.site summary::-webkit-details-marker{display:none}details.site summary:b
 </form></div>
 
 <div id="app">
-<div class="top"><h1>AGS Sales Map</h1><span class="sub" id="built"></span><nav class="tabs"><button type="button" data-tab="dash" class="on">Dashboard</button><button type="button" data-tab="map">Map &amp; search</button></nav><span class="sp"></span><span class="sub hint">Click any company to open its profile · <kbd>/</kbd> to search</span><button class="tbtn" id="theme" type="button">Dark mode</button></div>
+<div class="top"><h1>AGS Sales Map</h1><span class="sub" id="built"></span><nav class="tabs"><button type="button" data-tab="map" class="on">Map &amp; search</button><button type="button" data-tab="dash">Dashboard</button></nav><span class="sp"></span><span class="sub hint">Click any company to open its profile · <kbd>/</kbd> to search</span><button class="tbtn" id="theme" type="button">Dark mode</button></div>
 <div class="wrap">
   <div class="kpis">
     <div class="kpi" style="--c:var(--green)"><div class="l">Billed latest week</div><div class="v" id="kBill"></div><div class="gbar"><i id="kBar"></i></div><div class="s" id="kBillS"></div></div>
@@ -176,11 +182,15 @@ details.site summary::-webkit-details-marker{display:none}details.site summary:b
     <div class="card"><div class="q">Where does the missing <span id="aGapT"></span> a week come from?</div><div id="aGap"></div><div class="bd" id="aGrow"></div></div>
     <div class="card"><div class="q">Which prospects are closest, and where to sell next?</div><div class="funnel" id="aFun"></div><div class="bd" id="aPipe"></div></div>
   </div>
+  <div class="ans two">
+    <div class="card"><div class="q">New companies near our clients (not in our list yet)</div><div class="funnel" id="nbC"></div><div class="bd" id="nbL"></div></div>
+    <div class="card"><div class="q">Data checks: how sure are the pins?</div><div class="facts" id="dcF"></div><div class="bd" id="dcL"></div></div>
+  </div>
   <div class="filters" id="fbar">
     <span id="chips"></span>
     <select id="fPri"><option value="">Any priority</option></select>
     <select id="fStage"><option value="">Any contact stage</option></select>
-    <span class="sw"><input type="search" id="fQ" placeholder="Search company, city or person  ( / )" autocomplete="off"><div class="sugg" id="sugg"></div></span><button class="chip" id="heatBtn" type="button">Heat map</button>
+    <span class="sw"><input type="search" id="fQ" placeholder="Search company, city or person  ( / )" autocomplete="off"><div class="sugg" id="sugg"></div></span><button class="chip" id="heatBtn" type="button">Heat map</button><button class="chip" id="nearBtn" type="button"><span class="d" style="background:#ff7a00"></span>New nearby</button>
     <span class="active" id="act"></span>
     <button class="reset" id="reset">Reset all</button>
   </div>
@@ -282,10 +292,12 @@ function start(D) {
     iconCreateFunction: (c) => { const n = c.getChildCount(); const s = n < 10 ? 32 : n < 50 ? 40 : n < 200 ? 48 : 56;
       return L.divIcon({html: '<div class="mc" style="width:' + s + 'px;height:' + s + 'px">' + n + '</div>', className: '', iconSize: [s, s]}); }});
   map.addLayer(cluster);
-  const markers = new Map();
+  const markers = new Map(); const placeByAcct2 = new Set(D.places.map((p) => p.account));
   for (const p of D.places) {
-    const m = L.circleMarker([p.lat + (Math.random() - .5) * .003, p.lon + (Math.random() - .5) * .003],
-      {radius: Math.min(12, 6 + Math.sqrt(p.n)), color: '#fff', weight: 2, fillColor: COL[p.type], fillOpacity: .95});
+    const exact = p.loc_quality === 'street' || p.loc_quality === 'postal', j = exact ? 0 : .003;
+    const m = L.circleMarker([p.lat + (Math.random() - .5) * j, p.lon + (Math.random() - .5) * j],
+      p.loc_quality === 'city' ? {radius: Math.min(12, 6 + Math.sqrt(p.n)), color: p.staffed ? '#e0a100' : COL[p.type], weight: p.staffed ? 4 : 2.5, dashArray: '3 3', fillColor: COL[p.type], fillOpacity: .18}
+        : {radius: Math.min(13, (p.staffed ? 8 : 6) + Math.sqrt(p.n)), color: p.staffed ? '#e0a100' : '#fff', weight: p.staffed ? 4 : 2, fillColor: COL[p.type], fillOpacity: .95});
     m.bindTooltip(() => tip(p), {className: 'tt', direction: 'top', offset: [0, -8], opacity: 1});
     m.on('click', () => openProfile(p.account, false));
     markers.set(p.id, m);
@@ -296,7 +308,12 @@ function start(D) {
     const k = el('div', 'k'); k.append(el('span', null, p.n + ' contacts'));
     if (e.last) k.append(el('span', null, 'Last email ' + e.last)); if (e.ball === 'us') k.append(el('span', null, 'We owe a reply'));
     if (pr.billing && pr.billing.this_week) k.append(el('span', null, money(pr.billing.this_week) + '/wk'));
-    d.append(k); if (pr.next_step) d.append(el('div', 'm', 'Next: ' + pr.next_step)); return d;
+    if (p.staffed) k.prepend(el('span', 'badge b-amb', 'We staff this site'));
+    d.append(k);
+    if (p.address) d.append(el('div', 'm', p.address));
+    if (p.loc_quality === 'city') d.append(el('div', 'm', 'Unverified location: pin at city centre' + (p.loc_note ? ' (' + p.loc_note + ')' : '')));
+    else if (p.loc_quality === 'near' && p.loc_note) d.append(el('div', 'm', p.loc_note));
+    if (pr.next_step) d.append(el('div', 'm', 'Next: ' + pr.next_step)); return d;
   }
   function popup(p) {
     const d = el('div', 'pp'); d.append(el('h4', null, p.account));
@@ -388,18 +405,58 @@ function start(D) {
   }
   map.on('moveend', update);
   window.__ags = {map, markers, places: D.places};
+  // New nearby layer (open data, not in our list)
+  const NB = ((D.answers || {}).q7_new_near_clients || {}), NBI = NB.items || [];
+  const nearCl = L.markerClusterGroup({maxClusterRadius: 45, disableClusteringAtZoom: 15, showCoverageOnHover: false,
+    iconCreateFunction: (c) => { const n = c.getChildCount(), sz = n < 20 ? 28 : n < 100 ? 34 : 40; return L.divIcon({html: '<div class="mc nb" style="width:' + sz + 'px;height:' + sz + 'px">' + n + '</div>', className: '', iconSize: [sz, sz]}); }});
+  const nbMk = NBI.map((x) => L.circleMarker([x.lat, x.lon], {radius: 6, color: '#fff', weight: 1.5, fillColor: '#ff7a00', fillOpacity: .95})
+    .bindTooltip(() => { const d = el('div'); d.append(el('b', null, x.name), el('div', 'm', [x.category, x.city].filter(Boolean).join(' · ')), el('div', 'm', (x.km < 1 ? 'Next to ' : Math.round(x.km) + ' km from ') + x.near_client)); return d; }, {className: 'tt', direction: 'top', opacity: 1})
+    .on('click', () => openNew(x)));
+  nearCl.addLayers(nbMk);
+  let nearOn = false;
+  const setNear = (on) => { nearOn = on; $('nearBtn').classList.toggle('on', on); if (on) map.addLayer(nearCl); else map.removeLayer(nearCl); };
+  $('nearBtn').onclick = () => setNear(!nearOn);
+  function openNew(x) {
+    radLayer.clearLayers(); siteLayer.clearLayers();
+    map.flyTo([x.lat, x.lon], Math.max(map.getZoom(), 14), {duration: 1});
+    $('drT').textContent = x.name; $('drM').textContent = 'New nearby · not in our list · ' + (x.category || '');
+    const b = $('drB'); b.replaceChildren(); b.scrollTop = 0;
+    const n = el('div', 'nx'); n.append(el('b', null, (x.km < 1 ? 'Right next to ' : Math.round(x.km) + ' km from ') + x.near_client), document.createTextNode(', a client we already staff.')); b.append(n);
+    const f = el('div', 'facts'); [['City', x.city || '-'], ['Type', x.category || '-'], ['Phone', x.phone || '-']].forEach(([k, v]) => { const d = el('div'); d.append(el('small', null, k), el('b', null, v)); f.append(d); }); b.append(el('h5', null, 'Details'), f);
+    if (x.address) b.append(el('div', 'mut', [x.address, x.city, x.province, x.postal].filter(Boolean).join(', ')));
+    if (x.website) { const w = el('div'); w.append(link(String(x.website).replace(/^http:/, 'https:'))); b.append(w); }
+    const btn = el('a', 'lk', 'Look this company up (contacts, agencies)'); btn.href = 'mailto:Sukh@alliedglobalsolutions.ca?subject=' + encodeURIComponent('LOOKUP: ' + x.name + (x.city ? ', ' + x.city : '')); b.append(btn);
+    b.append(el('div', 'mut', 'Source: ' + (x.source || 'open data')));
+    showDr();
+  }
+  // Dashboard: new nearby card
+  const byC = Object.entries(NB.by_client || {}).sort((a, b2) => b2[1] - a[1]); let selC = byC.length ? byC[0][0] : '';
+  const drawNB = () => {
+    $('nbC').replaceChildren(); byC.slice(0, 8).forEach(([c, k]) => { const sp = el('span'); sp.style.cursor = 'pointer'; if (c === selC) sp.style.outline = '2px solid var(--blue)'; sp.append(el('b', null, fmt(k)), document.createTextNode(String(c).replace(/ (Inc\.?|Canada|Systems|Logistics|Limited)$/i, ''))); sp.onclick = () => { selC = c; drawNB(); }; $('nbC').append(sp); });
+    $('nbL').replaceChildren(); NBI.filter((x) => x.near_client === selC).slice(0, 25).forEach((x) => { const r = el('div', 'ar'); r.append(el('b', null, x.name), el('span', 'badge b-amb', x.km < 1 ? 'next door' : Math.round(x.km) + ' km'), el('div', 'x', [x.category, x.address, x.city].filter(Boolean).join(' · '))); r.onclick = () => { setTab('map'); setNear(true); setTimeout(() => openNew(x), 120); }; $('nbL').append(r); });
+    if (!byC.length) $('nbL').append(el('div', 'mut', 'No new nearby companies yet.'));
+  };
+  drawNB();
+  // Dashboard: data checks
+  const AU = (D.answers || {}).location_audit || {}, sm2 = AU.summary || {};
+  [['Exact address', sm2.street_address], ['Postal / nearby', (sm2.postal_code || 0) + (sm2.nearest_site || 0)], ['City only (unverified)', sm2.city_only]].forEach(([k, v]) => { const d = el('div'); d.append(el('small', null, k), el('b', null, fmt(v || 0))); $('dcF').append(d); });
+  [['unverified', 'Unverified pins'], ['flag_city', 'City may be wrong'], ['moved', 'Pins moved'], ['merged', 'Duplicates merged'], ['relabelled', 'Relabelled'], ['added', 'Sites added'], ['removed', 'Removed']].forEach(([k, lab]) => {
+    const arr = AU[k] || []; if (!arr.length) return; const det = el('details', 'site'); const sm = el('summary'); sm.append(el('b', null, lab), el('span', 'badge b-blue', String(arr.length))); det.append(sm);
+    const ul = el('ul'); arr.slice(0, 80).forEach((t) => { const li = el('li', null, String(t)); const nm = String(t).split(/ \(|: /)[0]; if (placeByAcct2.has(nm)) { li.style.cursor = 'pointer'; li.onclick = () => { setTab('map'); openProfile(nm, true); }; } ul.append(li); });
+    if (arr.length > 80) ul.append(el('li', 'mut', '… and ' + (arr.length - 80) + ' more')); det.append(ul); $('dcL').append(det);
+  });
   // tabs: Dashboard / Map & search (the one map moves between them)
   const mapCard = $('map').parentNode;
   function setTab(t) {
     const m = t === 'map'; document.body.classList.toggle('tab-map', m);
     document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x.dataset.tab === t));
-    if (m) { $('mapHost').append($('map')); $('mtF').append($('chips'), $('heatBtn')); }
-    else { mapCard.append($('map')); $('fbar').prepend($('chips')); $('fbar').insertBefore($('heatBtn'), $('act')); }
+    if (m) { $('mapHost').append($('map')); $('mtF').append($('chips'), $('heatBtn'), $('nearBtn')); }
+    else { mapCard.append($('map')); $('fbar').prepend($('chips')); $('fbar').insertBefore($('heatBtn'), $('act')); $('fbar').insertBefore($('nearBtn'), $('act')); }
     history.replaceState(null, '', m ? '#map' : '#dashboard');
     setTimeout(() => { map.invalidateSize(); if (m) $('bigQ').focus(); }, 60);
   }
   document.querySelectorAll('.tabs button').forEach((x) => x.onclick = () => setTab(x.dataset.tab));
-  if (location.hash === '#map') setTimeout(() => setTab('map'), 0);
+  if (location.hash !== '#dashboard') setTimeout(() => setTab('map'), 0);
   // heat map
   let heatOn = false, heat = null;
   const W = {'Client': 3, 'Past client': 1.5, 'Prospect': 1, 'Archive 2024': .5};
@@ -493,9 +550,9 @@ function start(D) {
 
   // profile drawer
   const dr = $('drawer');
-  const radLayer = L.layerGroup().addTo(map);
+  const radLayer = L.layerGroup().addTo(map), siteLayer = L.layerGroup().addTo(map);
   const showDr = () => { dr.classList.add('open'); document.body.classList.add('dopen'); if (document.body.classList.contains('tab-map')) setTimeout(() => map.invalidateSize({pan: false}), 260); };
-  const closeDr = () => { dr.classList.remove('open'); document.body.classList.remove('dopen'); radLayer.clearLayers(); if (document.body.classList.contains('tab-map')) setTimeout(() => map.invalidateSize({pan: false}), 260); };
+  const closeDr = () => { dr.classList.remove('open'); document.body.classList.remove('dopen'); radLayer.clearLayers(); siteLayer.clearLayers(); if (document.body.classList.contains('tab-map')) setTimeout(() => map.invalidateSize({pan: false}), 260); };
   $('drClose').onclick = closeDr;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDr(); $('sugg').classList.remove('on'); } });
   function nearby(pl0, box, r) {
@@ -548,9 +605,9 @@ function start(D) {
       sg2.forEach((g, gi) => {
         const det = el('details', 'site'); if (gi < 3 || g.staffing) det.open = true;
         const sm = el('summary'); sm.append(el('b', null, g.site + (g.city && g.city !== g.site ? ' · ' + g.city : '')));
-        const meta = [(g.contacts || []).length + ' contacts', g.last_email ? 'last email ' + g.last_email : ''].filter(Boolean).join(' · ');
+        const meta = [g.address, (g.contacts || []).length + ' contacts', g.last_email ? 'last email ' + g.last_email : '', g.loc_quality === 'city' ? 'location unverified' : ''].filter(Boolean).join(' · ');
         sm.append(el('span', 'mut', ' ' + meta));
-        if (g.staffing) sm.append(el('span', 'badge b-green', 'We staff' + (g.staffing.workers ? ': ' + g.staffing.workers + ' workers' : '')));
+        if (g.staffing || g.staffed) sm.append(el('span', 'badge b-amb', 'We staff' + (g.staffing && g.staffing.workers ? ': ' + g.staffing.workers + ' workers' : '')));
         if (g.lat != null) { const go = el('a', 'goto', 'Show on map'); go.href = '#'; go.onclick = (e) => { e.preventDefault(); e.stopPropagation(); map.flyTo([g.lat, g.lon], 13, {duration: 1}); }; sm.append(go); }
         det.append(sm);
         if (g.staffing) det.append(el('div', 'mut', 'Week ' + (g.staffing.week || '') + ': ' + (g.staffing.workers || 0) + ' workers · ' + money(g.staffing.billed_before_hst) + ' billed before HST' + (g.staffing.invoices && g.staffing.invoices.length ? ' · invoices ' + g.staffing.invoices.join(', ') : '')));
@@ -569,6 +626,19 @@ function start(D) {
       if (sites.length) { sec('Locations'); const ul = el('ul'); sites.forEach((x) => { const li = el('li'); li.append(el('b', null, x.name || x.city)); const t = [x.name ? x.city : '', x.province, x.address, x.what].filter(Boolean).join(' · '); if (t) li.append(document.createTextNode(' · ' + t)); ul.append(li); }); b.append(ul); }
     }
     if (pr.related_accounts && pr.related_accounts.length) { sec('Related accounts'); pr.related_accounts.forEach((r) => { const nm = typeof r === 'string' ? r : (r.account || r.name); const rr = el('div', 'ar'); rr.append(el('b', null, nm), el('span', 'badge b-blue', typeof r === 'object' && r.city ? r.city : 'open')); rr.onclick = () => openProfile(nm, true); b.append(rr); }); }
+    if (pr.hiring && pr.hiring.length) { sec('Hiring now (' + pr.hiring.length + ' job posts)'); pr.hiring.slice(0, 20).forEach((h) => { const d = el('div', 'ct'); d.append(el('b', null, h.title || 'Job post')); d.append(el('div', 'mut', [h.city, h.posted ? 'posted ' + h.posted : '', h.source].filter(Boolean).join(' · '))); b.append(d); }); }
+    if (pr.real_sites && pr.real_sites.length) {
+      sec('Locations in Canada (' + pr.real_sites.length + ', open data)');
+      pr.real_sites.slice().sort((x, y) => /closed/i.test(x.status || '') - /closed/i.test(y.status || '')).slice(0, 60).forEach((x) => {
+        const closed = /closed/i.test(x.status || ''); const d = el('div', 'ct' + (closed ? ' closed' : ''));
+        const top = el('div'); top.append(el('b', null, x.name || 'Site')); if (closed) top.append(el('span', 'badge b-red', 'closed'));
+        if (x.lat != null) { const go = el('a', 'goto', 'Show on map'); go.href = '#'; go.onclick = (e) => { e.preventDefault(); siteLayer.clearLayers(); L.circleMarker([x.lat, x.lon], {radius: 9, color: '#111', weight: 2, fillColor: '#ffd166', fillOpacity: 1}).bindTooltip(x.name + (x.address ? ' · ' + x.address : '')).addTo(siteLayer); map.flyTo([x.lat, x.lon], 15, {duration: 1}); }; top.append(go); }
+        d.append(top);
+        const l2 = el('div', 'mut'); l2.textContent = [x.address, x.city, x.postal, x.category].filter(Boolean).join(' · ');
+        if (x.phone) l2.append(document.createTextNode(' · ' + x.phone)); if (x.website) { l2.append(document.createTextNode(' · ')); l2.append(link(x.website.replace(/^http:/, 'https:'))); }
+        d.append(l2); b.append(d);
+      });
+    }
     if (pr.notes && pr.notes.length) { sec('Notes'); const ul = el('ul'); pr.notes.forEach((n) => ul.append(el('li', null, n))); b.append(ul); }
     sec('Sources'); b.append(el('div', 'mut', pr.sources || (pl0 && pl0.sources) || '-'));
     if (pr.lookup_sources && pr.lookup_sources.length) { const ul = el('ul'); pr.lookup_sources.forEach((u) => { const li = el('li'); li.append(link(u)); ul.append(li); }); b.append(ul); }
