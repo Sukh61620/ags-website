@@ -148,12 +148,12 @@ details.site summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-it
 details.site summary::-webkit-details-marker{display:none}details.site summary:before{content:"▸";color:var(--mut);transition:transform .15s}details.site[open] summary:before{transform:rotate(90deg)}
 .goto{margin-left:auto;font-size:12px;color:var(--blue);text-decoration:none}
 .dept{margin:10px 0 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--blue)}
-.ans.two{grid-template-columns:1fr 1fr}
+.ans.two{grid-template-columns:1fr 1fr}@media(max-width:1100px){.ans.two{grid-template-columns:1fr}}
 .mc.nb{background:rgba(255,122,0,.9)}
 .ct.closed{opacity:.45}
 a.lk{display:inline-block;margin:12px 0 6px;background:var(--blue);color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600}
 #dcL ul{margin:6px 0 0;padding-left:18px;font-size:12px;max-height:220px;overflow:auto}#dcL li{margin:3px 0}
-@media(max-width:1100px){.ans.two{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -292,6 +292,10 @@ function start(D) {
     iconCreateFunction: (c) => { const n = c.getChildCount(); const s = n < 10 ? 32 : n < 50 ? 40 : n < 200 ? 48 : 56;
       return L.divIcon({html: '<div class="mc" style="width:' + s + 'px;height:' + s + 'px">' + n + '</div>', className: '', iconSize: [s, s]}); }});
   map.addLayer(cluster);
+  const NMAP = new Map(), SHORT = new Map();
+  for (const p of D.places) { if (p.name) NMAP.set(p.account, p.name); if (p.short) SHORT.set(p.account, p.short); }
+  for (const [k, v] of Object.entries(D.profiles || {})) { if (v.name && !NMAP.has(k)) NMAP.set(k, v.name); }
+  const NM = (a) => NMAP.get(a) || a;
   const markers = new Map(); const placeByAcct2 = new Set(D.places.map((p) => p.account));
   for (const p of D.places) {
     const exact = p.loc_quality === 'street' || p.loc_quality === 'postal', j = exact ? 0 : .003;
@@ -304,7 +308,7 @@ function start(D) {
   }
   function tip(p) {
     const pr = P[p.account] || {}, e = pr.email || {}, d = el('div');
-    d.append(el('b', null, p.account), el('div', 'm', [LBL[p.type] || p.type, p.city, p.priority && p.priority !== '-' ? 'Priority ' + p.priority : ''].filter(Boolean).join(' · ')));
+    d.append(el('b', null, NM(p.account)), el('div', 'm', [LBL[p.type] || p.type, p.city, p.priority && p.priority !== '-' ? 'Priority ' + p.priority : ''].filter(Boolean).join(' · ')));
     const k = el('div', 'k'); k.append(el('span', null, p.n + ' contacts'));
     if (e.last) k.append(el('span', null, 'Last email ' + e.last)); if (e.ball === 'us') k.append(el('span', null, 'We owe a reply'));
     if (pr.billing && pr.billing.this_week) k.append(el('span', null, money(pr.billing.this_week) + '/wk'));
@@ -338,7 +342,7 @@ function start(D) {
     if (st.pri && p.priority !== st.pri) return false;
     if (st.region && p.region !== st.region) return false;
     if (st.stage && !p.stages.has(st.stage)) return false;
-    if (st.q) return (p.account + ' ' + p.city).toLowerCase().includes(st.q) || p.ppl.some((r) => (r.name + ' ' + r.email + ' ' + (r.title || '')).toLowerCase().includes(st.q));
+    if (st.q) return (p.account + ' ' + NM(p.account) + ' ' + (SHORT.get(p.account) || '') + ' ' + p.city).toLowerCase().includes(st.q) || p.ppl.some((r) => (r.name + ' ' + r.email + ' ' + (r.title || '')).toLowerCase().includes(st.q));
     return true;
   }
   function refilter(zoomTo) {
@@ -394,7 +398,7 @@ function start(D) {
     const tb = $('tb'); tb.replaceChildren();
     for (const p of rows.slice(0, 300)) {
       const tr = tb.insertRow();
-      tr.insertCell().append(el('b', null, p.account));
+      tr.insertCell().append(el('b', null, NM(p.account)));
       const pc = tr.insertCell(); const s = el('span', 'pill', LBL[p.type] || p.type); s.style.background = COL[p.type]; pc.append(s);
       tr.insertCell().textContent = p.city;
       tr.insertCell().textContent = p.priority && p.priority !== '-' ? p.priority : '';
@@ -410,29 +414,42 @@ function start(D) {
   const nearCl = L.markerClusterGroup({maxClusterRadius: 45, disableClusteringAtZoom: 15, showCoverageOnHover: false,
     iconCreateFunction: (c) => { const n = c.getChildCount(), sz = n < 20 ? 28 : n < 100 ? 34 : 40; return L.divIcon({html: '<div class="mc nb" style="width:' + sz + 'px;height:' + sz + 'px">' + n + '</div>', className: '', iconSize: [sz, sz]}); }});
   const nbMk = NBI.map((x) => L.circleMarker([x.lat, x.lon], {radius: 6, color: '#fff', weight: 1.5, fillColor: '#ff7a00', fillOpacity: .95})
-    .bindTooltip(() => { const d = el('div'); d.append(el('b', null, x.name), el('div', 'm', [x.category, x.city].filter(Boolean).join(' · ')), el('div', 'm', (x.km < 1 ? 'Next to ' : Math.round(x.km) + ' km from ') + x.near_client)); return d; }, {className: 'tt', direction: 'top', opacity: 1})
+    .bindTooltip(() => { const d = el('div'); d.append(el('b', null, x.name), el('div', 'm', [x.category, x.city].filter(Boolean).join(' · ')), el('div', 'm', (x.km < 1 ? 'Next to ' : Math.round(x.km) + ' km from ') + (x.near_client_name || NM(x.near_client)))); return d; }, {className: 'tt', direction: 'top', opacity: 1})
     .on('click', () => openNew(x)));
   nearCl.addLayers(nbMk);
   let nearOn = false;
   const setNear = (on) => { nearOn = on; $('nearBtn').classList.toggle('on', on); if (on) map.addLayer(nearCl); else map.removeLayer(nearCl); };
   $('nearBtn').onclick = () => setNear(!nearOn);
   function openNew(x) {
+    const ctRow = (c) => { const d = el('div', 'ct'); d.append(el('b', null, c.name || '(no name)')); if (c.title) d.append(document.createTextNode(' · ' + c.title));
+      const l2 = el('div', 'mut'); if (c.email) { const a = el('a', null, c.email); a.href = 'mailto:' + c.email; l2.append(a); } if (c.phone) l2.append(document.createTextNode((c.email ? ' · ' : '') + String(c.phone).replace(/^'+/, ''))); if (c.last_email) l2.append(document.createTextNode(' · last email ' + c.last_email)); if (c.stage) l2.append(document.createTextNode(' · ' + c.stage)); d.append(l2); return d; };
     radLayer.clearLayers(); siteLayer.clearLayers();
     map.flyTo([x.lat, x.lon], Math.max(map.getZoom(), 14), {duration: 1});
     $('drT').textContent = x.name; $('drM').textContent = 'New nearby · not in our list · ' + (x.category || '');
     const b = $('drB'); b.replaceChildren(); b.scrollTop = 0;
-    const n = el('div', 'nx'); n.append(el('b', null, (x.km < 1 ? 'Right next to ' : Math.round(x.km) + ' km from ') + x.near_client), document.createTextNode(', a client we already staff.')); b.append(n);
+    const n = el('div', 'nx'); n.append(el('b', null, (x.km < 1 ? 'Right next to ' : Math.round(x.km) + ' km from ') + (x.near_client_name || NM(x.near_client))), document.createTextNode(', a client we already staff.')); b.append(n);
     const f = el('div', 'facts'); [['City', x.city || '-'], ['Type', x.category || '-'], ['Phone', x.phone || '-']].forEach(([k, v]) => { const d = el('div'); d.append(el('small', null, k), el('b', null, v)); f.append(d); }); b.append(el('h5', null, 'Details'), f);
     if (x.address) b.append(el('div', 'mut', [x.address, x.city, x.province, x.postal].filter(Boolean).join(', ')));
     if (x.website) { const w = el('div'); w.append(link(String(x.website).replace(/^http:/, 'https:'))); b.append(w); }
-    const btn = el('a', 'lk', 'Look this company up (contacts, agencies)'); btn.href = 'mailto:Sukh@alliedglobalsolutions.ca?subject=' + encodeURIComponent('LOOKUP: ' + x.name + (x.city ? ', ' + x.city : '')); b.append(btn);
+    const xp = x.profile || {};
+    if (x.enriched && (xp.summary || (xp.contacts || []).length || (xp.hiring || []).length || (xp.agencies || []).length || xp.facts)) {
+      if (xp.summary) { b.append(el('h5', null, 'About')); b.append(el('div', null, xp.summary)); }
+      if (xp.facts && Object.keys(xp.facts).length) { b.append(el('h5', null, 'Company facts')); const ff = el('div', 'facts'); Object.entries(xp.facts).filter(([, v]) => v != null && v !== '').slice(0, 9).forEach(([k, v]) => { const d = el('div'); d.append(el('small', null, k.replace(/_/g, ' ')), el('b', null, String(v))); ff.append(d); }); b.append(ff); }
+      if ((xp.agencies || []).length) { b.append(el('h5', null, 'Staffing agencies they use')); const ul = el('ul'); xp.agencies.forEach((a) => { const li = el('li'); li.append(el('b', null, a.agency || String(a))); if (a.evidence) li.append(document.createTextNode(': ' + a.evidence)); if (a.source) { li.append(el('br')); li.append(link(a.source)); } ul.append(li); }); b.append(ul); }
+      if ((xp.hiring || []).length) { b.append(el('h5', null, 'Hiring now (' + xp.hiring.length + ')')); xp.hiring.slice(0, 15).forEach((h) => { const d = el('div', 'ct'); d.append(el('b', null, h.title || 'Job post'), el('div', 'mut', [h.city, h.posted ? 'posted ' + h.posted : '', h.source].filter(Boolean).join(' · '))); b.append(d); }); }
+      b.append(el('h5', null, 'Contacts (' + (xp.contacts || []).length + ')'));
+      if (!(xp.contacts || []).length) b.append(el('div', 'mut', 'No sales contact found yet.'));
+      (xp.contacts || []).slice(0, 40).forEach((c) => b.append(ctRow(c)));
+      if (xp.updated) b.append(el('div', 'mut', 'Details updated ' + xp.updated));
+    } else b.append(el('div', 'nx', 'Details are being filled in automatically (contacts, hiring, agencies). Want it sooner? Use the button below.'));
+    const btn = el('a', 'lk', x.enriched ? 'Refresh this lookup' : 'Look it up now'); btn.href = 'mailto:Sukh@alliedglobalsolutions.ca?subject=' + encodeURIComponent('LOOKUP: ' + x.name + (x.city ? ', ' + x.city : '')); b.append(btn);
     b.append(el('div', 'mut', 'Source: ' + (x.source || 'open data')));
     showDr();
   }
   // Dashboard: new nearby card
   const byC = Object.entries(NB.by_client || {}).sort((a, b2) => b2[1] - a[1]); let selC = byC.length ? byC[0][0] : '';
   const drawNB = () => {
-    $('nbC').replaceChildren(); byC.slice(0, 8).forEach(([c, k]) => { const sp = el('span'); sp.style.cursor = 'pointer'; if (c === selC) sp.style.outline = '2px solid var(--blue)'; sp.append(el('b', null, fmt(k)), document.createTextNode(String(c).replace(/ (Inc\.?|Canada|Systems|Logistics|Limited)$/i, ''))); sp.onclick = () => { selC = c; drawNB(); }; $('nbC').append(sp); });
+    $('nbC').replaceChildren(); byC.slice(0, 8).forEach(([c, k]) => { const sp = el('span'); sp.style.cursor = 'pointer'; if (c === selC) sp.style.outline = '2px solid var(--blue)'; sp.append(el('b', null, fmt(k)), document.createTextNode(NM(c))); sp.onclick = () => { selC = c; drawNB(); }; $('nbC').append(sp); });
     $('nbL').replaceChildren(); NBI.filter((x) => x.near_client === selC).slice(0, 25).forEach((x) => { const r = el('div', 'ar'); r.append(el('b', null, x.name), el('span', 'badge b-amb', x.km < 1 ? 'next door' : Math.round(x.km) + ' km'), el('div', 'x', [x.category, x.address, x.city].filter(Boolean).join(' · '))); r.onclick = () => { setTab('map'); setNear(true); setTimeout(() => openNew(x), 120); }; $('nbL').append(r); });
     if (!byC.length) $('nbL').append(el('div', 'mut', 'No new nearby companies yet.'));
   };
@@ -482,10 +499,10 @@ function start(D) {
         const seen = new Map(), cities = new Map();
         for (const p of D.places) {
           if (p.city && p.city.toLowerCase().startsWith(q)) cities.set(p.city, (cities.get(p.city) || 0) + 1);
-          if (!p.account.toLowerCase().includes(q)) continue; const h = seen.get(p.account); if (h) { h.k++; h.sub = (LBL[p.type] || p.type) + ' · ' + h.k + ' sites'; continue; } if (seen.size >= 7) continue; const n = {label: p.account, sub: (LBL[p.type] || p.type) + ' · ' + p.city, acct: p.account, k: 1}; seen.set(p.account, n); hits.push(n); }
+          if (!(p.account + ' ' + NM(p.account) + ' ' + (SHORT.get(p.account) || '')).toLowerCase().includes(q)) continue; const h = seen.get(p.account); if (h) { h.k++; h.sub = (LBL[p.type] || p.type) + ' · ' + h.k + ' sites'; continue; } if (seen.size >= 7) continue; const n = {label: NM(p.account), sub: (LBL[p.type] || p.type) + ' · ' + p.city, acct: p.account, k: 1}; seen.set(p.account, n); hits.push(n); }
         hits.unshift(...[...cities].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, k]) => ({label: c, sub: 'City · ' + k + ' companies on the map', city: c})));
         for (const [k, v] of Object.entries(P)) { if (v.type === 'Lookup' && k.toLowerCase().includes(q) && !seen.has(k)) hits.push({label: k, sub: 'Looked up' + (v.lookup_updated ? ' ' + v.lookup_updated : ''), acct: k}); }
-        for (const r of D.people) { if (hits.length >= 12) break; const p = r.place && D.places.find((x) => x.id === r.place); if (p && String(r.name).toLowerCase().includes(q)) hits.push({label: r.name, sub: (r.title ? r.title + ' · ' : '') + p.account, acct: p.account}); }
+        for (const r of D.people) { if (hits.length >= 12) break; const p = r.place && D.places.find((x) => x.id === r.place); if (p && String(r.name).toLowerCase().includes(q)) hits.push({label: r.name, sub: (r.title ? r.title + ' · ' : '') + NM(p.account), acct: p.account}); }
         const raw = inp.value.trim();
         const qd = ((A.lookup_queue) || []).find((x) => String(x.company || x.name || x).toLowerCase().includes(q));
         if (qd) hits.push({label: String(qd.company || qd.name || qd), sub: 'Requested' + (qd.requested ? ' ' + qd.requested : '') + ', being looked up', none: true});
@@ -506,17 +523,17 @@ function start(D) {
     $('drM').textContent = all.length + ' companies · ' + cnt('Client') + ' clients · ' + cnt('Prospect') + ' prospects';
     const b = $('drB'); b.replaceChildren(); b.scrollTop = 0;
     const order = {'Client': 0, 'Past client': 1, 'Prospect': 2, 'Archive 2024': 3};
-    all.slice().sort((a, b2) => order[a.type] - order[b2.type] || b2.n - a.n).forEach((p) => { const rr = el('div', 'ar'); const pr = P[p.account] || {}; rr.append(el('b', null, p.account), el('span', 'badge ' + (p.type === 'Client' ? 'b-green' : 'b-blue'), LBL[p.type] || p.type), el('div', 'x', [p.n + ' contacts', p.priority && p.priority !== '-' ? 'Priority ' + p.priority : '', pr.next_step].filter(Boolean).join(' · '))); rr.onclick = () => openProfile(p.account, true); b.append(rr); });
+    all.slice().sort((a, b2) => order[a.type] - order[b2.type] || b2.n - a.n).forEach((p) => { const rr = el('div', 'ar'); const pr = P[p.account] || {}; rr.append(el('b', null, NM(p.account)), el('span', 'badge ' + (p.type === 'Client' ? 'b-green' : 'b-blue'), LBL[p.type] || p.type), el('div', 'x', [p.n + ' contacts', p.priority && p.priority !== '-' ? 'Priority ' + p.priority : '', pr.next_step].filter(Boolean).join(' · '))); rr.onclick = () => openProfile(p.account, true); b.append(rr); });
     showDr();
   }
   // ---- answers + profiles (data from build_sales_answers.py)
   const A = D.answers || {}, P = D.profiles || {};
   const placeByAcct = new Map(D.places.map((p) => [p.account, p]));
   const row = (box, title, right, sub, acct, badgeCls) => {
-    const r = el('div', 'ar'); r.append(el('b', null, title));
+    const r = el('div', 'ar'); r.append(el('b', null, NM(title)));
     const rt = badgeCls ? el('span', 'badge ' + badgeCls, right) : el('span', 'amt', right); r.append(rt);
     if (sub) r.append(el('div', 'x', sub));
-    if (acct) { r.onclick = () => openProfile(acct, true); r.title = 'Open ' + acct; }
+    if (acct) { r.onclick = () => openProfile(acct, true); r.title = 'Open ' + NM(acct); }
     box.append(r);
   };
   const empty = (box, t) => box.append(el('div', 'mut', t));
@@ -562,7 +579,7 @@ function start(D) {
     const want = pl0.type === 'Prospect' ? ['Client', 'Past client', 'Prospect'] : ['Prospect'];
     const list = D.places.filter((p) => p !== pl0 && want.includes(p.type)).map((p) => [p, km(pl0.lat, pl0.lon, p.lat, p.lon)]).filter((x) => x[1] <= r).sort((a, b) => (a[0].type === 'Client' ? -1 : 0) - (b[0].type === 'Client' ? -1 : 0) || a[1] - b[1] || b[0].n - a[0].n);
     box.append(el('div', 'mut', list.length + ' within ' + r + ' km (approx., pins sit at city centres)'));
-    list.slice(0, 25).forEach(([p, d]) => { const rr = el('div', 'ar'); rr.append(el('b', null, p.account), el('span', 'badge ' + (p.type === 'Client' ? 'b-green' : 'b-blue'), LBL[p.type] || p.type), el('div', 'x', p.city + ' · ' + (d < 1 ? 'same city' : Math.round(d) + ' km') + ' · ' + p.n + ' contacts')); rr.onclick = () => openProfile(p.account, true); box.append(rr); });
+    list.slice(0, 25).forEach(([p, d]) => { const rr = el('div', 'ar'); rr.append(el('b', null, NM(p.account)), el('span', 'badge ' + (p.type === 'Client' ? 'b-green' : 'b-blue'), LBL[p.type] || p.type), el('div', 'x', p.city + ' · ' + (d < 1 ? 'same city' : Math.round(d) + ' km') + ' · ' + p.n + ' contacts')); rr.onclick = () => openProfile(p.account, true); box.append(rr); });
   }
   const link = (txt) => { if (/^https:\/\//.test(txt)) { const a = el('a', null, txt.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)); a.href = txt; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; } return document.createTextNode(txt); };
   function openProfile(acct, fly) {
@@ -570,7 +587,7 @@ function start(D) {
     radLayer.clearLayers();
     if (fly && pl0) map.flyTo([pl0.lat, pl0.lon], Math.max(map.getZoom(), 11), {duration: 1.1});
     const type = pr.type || (pl0 && pl0.type) || '';
-    $('drT').textContent = acct;
+    $('drT').textContent = NM(acct);
     $('drM').textContent = [LBL[type] || type, pr.status || (pl0 && pl0.status), (pr.priority || (pl0 && pl0.priority)) && (pr.priority || pl0.priority) !== '-' ? 'Priority ' + (pr.priority || pl0.priority) : '', pr.region || (pl0 && pl0.region)].filter(Boolean).join(' · ');
     const b = $('drB'); b.replaceChildren(); b.scrollTop = 0;
     const sec = (t) => b.append(el('h5', null, t));
@@ -607,10 +624,10 @@ function start(D) {
         const sm = el('summary'); sm.append(el('b', null, g.site + (g.city && g.city !== g.site ? ' · ' + g.city : '')));
         const meta = [g.address, (g.contacts || []).length + ' contacts', g.last_email ? 'last email ' + g.last_email : '', g.loc_quality === 'city' ? 'location unverified' : ''].filter(Boolean).join(' · ');
         sm.append(el('span', 'mut', ' ' + meta));
-        if (g.staffing || g.staffed) sm.append(el('span', 'badge b-amb', 'We staff' + (g.staffing && g.staffing.workers ? ': ' + g.staffing.workers + ' workers' : '')));
+        if (g.staffing || g.staffed) sm.append(el('span', 'badge b-amb', 'We staff' + (g.staffing && g.staffing.workers ? ': ' + g.staffing.workers + (g.staffing.workers === 1 ? ' worker' : ' workers') : '')));
         if (g.lat != null) { const go = el('a', 'goto', 'Show on map'); go.href = '#'; go.onclick = (e) => { e.preventDefault(); e.stopPropagation(); map.flyTo([g.lat, g.lon], 13, {duration: 1}); }; sm.append(go); }
         det.append(sm);
-        if (g.staffing) det.append(el('div', 'mut', 'Week ' + (g.staffing.week || '') + ': ' + (g.staffing.workers || 0) + ' workers · ' + money(g.staffing.billed_before_hst) + ' billed before HST' + (g.staffing.invoices && g.staffing.invoices.length ? ' · invoices ' + g.staffing.invoices.join(', ') : '')));
+        if (g.staffing) det.append(el('div', 'mut', String(g.staffing.week || '').replace(/^Week[_ ]?/i, 'Week ').replace(/_/g, ' ') + ': ' + (g.staffing.workers || 0) + (g.staffing.workers === 1 ? ' worker · ' : ' workers · ') + money(g.staffing.billed_before_hst) + ' billed before HST' + (g.staffing.invoices && g.staffing.invoices.length ? ' · invoices ' + g.staffing.invoices.join(', ') : '')));
         const byD = new Map(); (g.contacts || []).forEach((c) => { const k = c.department || 'Other / unknown'; if (!byD.has(k)) byD.set(k, []); byD.get(k).push(c); });
         [...byD].sort((a, b2) => (a[0] === 'Other / unknown') - (b2[0] === 'Other / unknown') || b2[1].length - a[1].length).forEach(([dpt, cs]) => { det.append(el('div', 'dept', dpt + ' (' + cs.length + ')')); cs.forEach((c) => det.append(ctRow(c))); });
         if (!(g.contacts || []).length) det.append(el('div', 'mut', 'No contacts at this site yet.'));
@@ -625,7 +642,7 @@ function start(D) {
       const sites = pr.sites || (pl0 ? [{city: pl0.city, province: pl0.province}] : []);
       if (sites.length) { sec('Locations'); const ul = el('ul'); sites.forEach((x) => { const li = el('li'); li.append(el('b', null, x.name || x.city)); const t = [x.name ? x.city : '', x.province, x.address, x.what].filter(Boolean).join(' · '); if (t) li.append(document.createTextNode(' · ' + t)); ul.append(li); }); b.append(ul); }
     }
-    if (pr.related_accounts && pr.related_accounts.length) { sec('Related accounts'); pr.related_accounts.forEach((r) => { const nm = typeof r === 'string' ? r : (r.account || r.name); const rr = el('div', 'ar'); rr.append(el('b', null, nm), el('span', 'badge b-blue', typeof r === 'object' && r.city ? r.city : 'open')); rr.onclick = () => openProfile(nm, true); b.append(rr); }); }
+    if (pr.related_accounts && pr.related_accounts.length) { sec('Related accounts'); pr.related_accounts.forEach((r) => { const nm = typeof r === 'string' ? r : (r.account || r.name); const rr = el('div', 'ar'); rr.append(el('b', null, NM(nm)), el('span', 'badge b-blue', typeof r === 'object' && r.city ? r.city : 'open')); rr.onclick = () => openProfile(nm, true); b.append(rr); }); }
     if (pr.hiring && pr.hiring.length) { sec('Hiring now (' + pr.hiring.length + ' job posts)'); pr.hiring.slice(0, 20).forEach((h) => { const d = el('div', 'ct'); d.append(el('b', null, h.title || 'Job post')); d.append(el('div', 'mut', [h.city, h.posted ? 'posted ' + h.posted : '', h.source].filter(Boolean).join(' · '))); b.append(d); }); }
     if (pr.real_sites && pr.real_sites.length) {
       sec('Locations in Canada (' + pr.real_sites.length + ', open data)');
@@ -659,10 +676,10 @@ function start(D) {
   grow($('kBar'), Math.min(100, s.current / s.goal * 100) + '%'); $('kBillS').textContent = Math.round(s.current / s.goal * 100) + '% of the $60K goal';
   $('planN').textContent = 'billing tracker, before HST';
   for (const x of D.plan.filter((x) => Number(x.target) > 0)) {
-    const r = el('div', 'r'); r.title = 'Open ' + x.client; r.style.cursor = 'pointer'; r.onclick = () => openProfile(x.client, true);
+    const r = el('div', 'r'); r.title = 'Open ' + NM(x.client); r.style.cursor = 'pointer'; r.onclick = () => openProfile(x.client, true);
     const t = el('div', 't'), i = el('i'); const pct = Math.min(100, Number(x.current) / Number(x.target) * 100 || 0);
     grow(i, pct + '%'); i.style.background = pct >= 100 ? '#2e9d57' : pct >= 60 ? '#1f6fc5' : '#e0a100'; t.append(i);
-    r.append(el('div', null, String(x.client).replace(/ (Inc\.?|Canada|Systems|Logistics|Transportation.*|Limited)$/i, '')), t, el('div', 'mut', money(x.current) + ' of ' + money(x.target)));
+    r.append(el('div', null, NM(x.client)), t, el('div', 'mut', money(x.current) + ' of ' + money(x.target)));
     $('plan').append(r);
   }
   for (const x of D.systems) {
