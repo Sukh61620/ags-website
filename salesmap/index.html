@@ -86,10 +86,47 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}
 #drawer .bd{overflow:auto;padding:14px 18px 30px;font-size:13px}
 #drawer h5{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.facts div{background:#f3f6fa;border-radius:8px;padding:8px}.facts small{display:block;color:var(--mut);font-size:11px}.facts b{font-size:15px}
-.ct{padding:7px 0;border-bottom:1px solid #f0f2f5}.ct a{color:var(--blue);text-decoration:none}
+.ct{padding:7px 0;border-bottom:1px solid var(--line)}.ct a{color:var(--blue);text-decoration:none}
 .nx{background:#fff8e6;border-left:4px solid var(--amber);padding:8px 10px;border-radius:6px}
 #drawer ul{margin:0;padding-left:18px}#drawer li{margin:4px 0}
 @media(max-width:1100px){.ans{grid-template-columns:1fr}}
+/* polish */
+html,body{transition:background .3s,color .3s}
+.card,.kpi{animation:up .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .18s,box-shadow .18s,background .3s,border-color .3s}
+.kpis .kpi:nth-child(2){animation-delay:.04s}.kpis .kpi:nth-child(3){animation-delay:.08s}.kpis .kpi:nth-child(4){animation-delay:.12s}.kpis .kpi:nth-child(5){animation-delay:.16s}.kpis .kpi:nth-child(6){animation-delay:.2s}
+.ans .card:nth-child(2){animation-delay:.1s}.ans .card:nth-child(3){animation-delay:.2s}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kpi:hover,.ans .card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,39,66,.12)}
+.hb .t i,.plan .t i,.gbar i,.split i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.ar{transition:background .15s,transform .15s}.ar:hover{transform:translateX(3px)}
+tbody tr{transition:background .15s}
+.tbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer;transition:background .2s}
+.tbtn:hover{background:rgba(255,255,255,.22)}
+.chip{transition:background .2s,color .2s,border-color .2s}
+.pulse{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;animation:pl 1.8s infinite}
+.pulse.red{background:#d32f2f;--pc:211,47,47}.pulse.amb{background:#e0a100;--pc:224,161,0}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(var(--pc),.7)}70%{box-shadow:0 0 0 20px rgba(var(--pc),0)}100%{box-shadow:0 0 0 0 rgba(var(--pc),0)}}
+.leaflet-tooltip.tt{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;box-shadow:0 8px 24px rgba(0,0,0,.18);font:13px "Inter Tight",system-ui,sans-serif;min-width:200px}
+.tt b{font-size:14px}.tt .m{color:var(--mut);font-size:12px;margin-top:2px}.tt .k{display:flex;gap:10px;margin-top:6px;font-size:12px}.tt .k span{background:var(--soft);border-radius:6px;padding:2px 7px}
+.sw{position:relative}.sugg{position:absolute;top:calc(100% + 4px);left:0;width:340px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:1500;overflow:hidden;display:none}
+.sugg.on{display:block}.sugg div{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}.sugg div.a,.sugg div:hover{background:var(--soft)}.sugg small{color:var(--mut)}
+kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--mut)}
+.rad{display:flex;gap:6px;margin-bottom:6px}.rad button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}.rad button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+#drawer{background:var(--card);color:var(--ink)}
+:root{--soft:#f3f6fa;--reg:#0f2742}
+body.dark{--bg:#0b1420;--card:#131f2e;--line:#24354d;--ink:#e4ebf4;--mut:#8b9bb2;--soft:#1b2a3d;--navy:#08111c;--reg:#5b9cf0}
+body.dark .chip,body.dark .filters select,body.dark .filters input,body.dark th{background:var(--card);color:var(--ink)}
+body.dark .chip.on{background:#e4ebf4;color:#0b1420}
+body.dark .hb .t,body.dark .plan .t,body.dark .gbar{background:#22324a}
+body.dark .hb:hover,body.dark tbody tr:hover,body.dark .ar:hover{background:var(--soft)}
+body.dark .hb.sel,body.dark .tag{background:#1d3553}
+body.dark td{border-color:#1d2b3d}body.dark .ar{border-color:#1d2b3d}
+body.dark .funnel span,body.dark .facts div{background:var(--soft)}
+body.dark .nx{background:#2a2412}
+body.dark .b-red{background:#3d1b1b;color:#ff8a80}body.dark .b-amb{background:#3a2f10;color:#ffd166}body.dark .b-blue{background:#16304f;color:#8ec5ff}body.dark .b-green{background:#123222;color:#7fdca4}
+body.dark #map.street .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
+body.dark .leaflet-bar a,body.dark .leaflet-control-layers{background:var(--card);color:var(--ink)}
+@media(max-width:700px){.top .hint{display:none}.filters{flex-wrap:nowrap;overflow-x:auto}.filters input{min-width:160px}.kpi .v{font-size:20px}#map{height:60vh}.wrap{padding:10px}.sugg{width:86vw}}
 </style>
 </head>
 <body>
@@ -101,7 +138,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}
 </form></div>
 
 <div id="app">
-<div class="top"><h1>AGS Sales Map</h1><span class="sub" id="built"></span><span class="sp"></span><span class="sub">Click any company, pin or row to open its profile. Zoom the map and everything filters with it.</span></div>
+<div class="top"><h1>AGS Sales Map</h1><span class="sub" id="built"></span><span class="sp"></span><span class="sub hint">Click any company to open its profile · <kbd>/</kbd> to search</span><button class="tbtn" id="theme" type="button">Dark mode</button></div>
 <div class="wrap">
   <div class="kpis">
     <div class="kpi" style="--c:var(--green)"><div class="l">Billed latest week</div><div class="v" id="kBill"></div><div class="gbar"><i id="kBar"></i></div><div class="s" id="kBillS"></div></div>
@@ -122,7 +159,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}
     <span id="chips"></span>
     <select id="fPri"><option value="">Any priority</option></select>
     <select id="fStage"><option value="">Any contact stage</option></select>
-    <input type="search" id="fQ" placeholder="Search company, city or person">
+    <span class="sw"><input type="search" id="fQ" placeholder="Search company, city or person  ( / )" autocomplete="off"><div class="sugg" id="sugg"></div></span><button class="chip" id="heatBtn" type="button">Heat map</button>
     <span class="active" id="act"></span>
     <button class="reset" id="reset">Reset all</button>
   </div>
@@ -147,6 +184,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}
 <div id="drawer" role="dialog" aria-label="Company profile"><div class="hd"><button class="cl" id="drClose" aria-label="Close">×</button><h3 id="drT"></h3><div class="m" id="drM"></div></div><div class="bd" id="drB"></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" crossorigin=""></script>
 <script>
 (() => {
 const TYPES = [['Client', 'Clients', '#2e9d57', true], ['Past client', 'Past clients', '#8e44ad', true], ['Prospect', 'Prospects', '#1f6fc5', true], ['Archive 2024', 'Old Salesforce list', '#8a8f98', false]];
@@ -156,6 +194,10 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const money = (v) => v == null ? '' : '$' + Math.round(Number(v)).toLocaleString('en-CA');
 const fmt = (n) => Number(n).toLocaleString('en-CA');
+const countTo = (node, val, f) => { const from = Number(node.dataset.v || 0), t0 = performance.now(), d = 650; node.dataset.v = val;
+  const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); node.textContent = f(from + (val - from) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+const grow = (i, w) => { i.style.width = '0%'; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = w; })); };
+const km = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 async function decrypt(pw) {
@@ -176,6 +218,9 @@ async function unlock(pw, remember) {
 $('f').addEventListener('submit', (e) => { e.preventDefault(); unlock($('pw').value.trim(), $('rem').checked); });
 if (localStorage.getItem('agsSalesMapPw')) unlock(localStorage.getItem('agsSalesMapPw'), true);
 
+const setTheme = (dk) => { document.body.classList.toggle('dark', dk); $('theme').textContent = dk ? 'Light mode' : 'Dark mode'; localStorage.setItem('agsTheme', dk ? 'dark' : 'light'); };
+setTheme((localStorage.getItem('agsTheme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark');
+$('theme').onclick = () => setTheme(!document.body.classList.contains('dark'));
 function start(D) {
   const byPlace = new Map();
   for (const r of D.people) { if (!r.place) continue; if (!byPlace.has(r.place)) byPlace.set(r.place, []); byPlace.get(r.place).push(r); }
@@ -202,9 +247,10 @@ function start(D) {
   const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: 'Imagery &copy; Esri'});
   L.control.layers({'Street map': street, 'Satellite': sat}, null, {position: 'topright'}).addTo(map);
+  $('map').classList.add('street'); map.on('baselayerchange', (e) => $('map').classList.toggle('street', e.layer === street));
   L.control.scale({imperial: false}).addTo(map);
-  const home = () => map.fitBounds([[42.2, -83.2], [44.6, -78.4]]);
-  home();
+  const HB = [[42.2, -83.2], [44.6, -78.4]]; const home = () => map.flyToBounds(HB, {duration: 1});
+  map.fitBounds(HB);
   $('reset').onclick = () => {
     st.types = DEF(); st.pri = st.stage = st.q = st.region = '';
     document.querySelectorAll('#chips .chip').forEach((c, i) => c.classList.toggle('on', TYPES[i][3]));
@@ -218,9 +264,17 @@ function start(D) {
   for (const p of D.places) {
     const m = L.circleMarker([p.lat + (Math.random() - .5) * .003, p.lon + (Math.random() - .5) * .003],
       {radius: Math.min(12, 6 + Math.sqrt(p.n)), color: '#fff', weight: 2, fillColor: COL[p.type], fillOpacity: .95});
-    m.bindTooltip(p.account + ' · ' + p.city);
+    m.bindTooltip(() => tip(p), {className: 'tt', direction: 'top', offset: [0, -8], opacity: 1});
     m.on('click', () => openProfile(p.account, false));
     markers.set(p.id, m);
+  }
+  function tip(p) {
+    const pr = P[p.account] || {}, e = pr.email || {}, d = el('div');
+    d.append(el('b', null, p.account), el('div', 'm', [LBL[p.type] || p.type, p.city, p.priority && p.priority !== '-' ? 'Priority ' + p.priority : ''].filter(Boolean).join(' · ')));
+    const k = el('div', 'k'); k.append(el('span', null, p.n + ' contacts'));
+    if (e.last) k.append(el('span', null, 'Last email ' + e.last)); if (e.ball === 'us') k.append(el('span', null, 'We owe a reply'));
+    if (pr.billing && pr.billing.this_week) k.append(el('span', null, money(pr.billing.this_week) + '/wk'));
+    d.append(k); if (pr.next_step) d.append(el('div', 'm', 'Next: ' + pr.next_step)); return d;
   }
   function popup(p) {
     const d = el('div', 'pp'); d.append(el('h4', null, p.account));
@@ -251,7 +305,8 @@ function start(D) {
   function refilter(zoomTo) {
     filtered = D.places.filter(match);
     cluster.clearLayers(); cluster.addLayers(filtered.map((p) => markers.get(p.id)));
-    if (zoomTo && filtered.length) map.fitBounds(L.latLngBounds(filtered.map((p) => [p.lat, p.lon])).pad(.2), {maxZoom: 12});
+    if (zoomTo && filtered.length) map.flyToBounds(L.latLngBounds(filtered.map((p) => [p.lat, p.lon])).pad(.2), {maxZoom: 12, duration: 1});
+    if (heatOn) drawHeat();
     activeTags(); update();
   }
   function activeTags() {
@@ -268,25 +323,29 @@ function start(D) {
     const b = map.getBounds();
     const inView = filtered.filter((p) => b.contains([p.lat, p.lon]));
     const cnt = (t) => inView.filter((p) => p.type === t).length;
-    $('kCo').textContent = fmt(inView.length); $('kCoS').textContent = 'of ' + fmt(filtered.length) + ' matching filters';
-    $('kCl').textContent = fmt(cnt('Client') + cnt('Past client'));
-    $('kPr').textContent = fmt(cnt('Prospect'));
+    countTo($('kCo'), inView.length, (v) => fmt(Math.round(v))); $('kCoS').textContent = 'of ' + fmt(filtered.length) + ' matching filters';
+    countTo($('kCl'), cnt('Client') + cnt('Past client'), (v) => fmt(Math.round(v)));
+    countTo($('kPr'), cnt('Prospect'), (v) => fmt(Math.round(v)));
     $('kPrS').textContent = 'priority A: ' + inView.filter((p) => p.type === 'Prospect' && p.priority === 'A').length + (cnt('Archive 2024') ? ' · + ' + cnt('Archive 2024') + ' old SF' : '');
     const ppl = inView.reduce((s, p) => s + p.n, 0), em = inView.reduce((s, p) => s + p.ppl.filter((r) => r.email).length, 0);
-    $('kPe').textContent = fmt(ppl); $('kPeS').textContent = fmt(em) + ' with email';
+    countTo($('kPe'), ppl, (v) => fmt(Math.round(v))); $('kPeS').textContent = fmt(em) + ' with email';
     $('mapNote').textContent = inView.length + ' companies in this view';
-    bars($('cReg'), group(filtered, (p) => p.region), (k) => { st.region = st.region === k ? '' : k; refilter(!!st.region); if (!st.region) home(); }, st.region, '#0f2742');
-    bars($('cCity'), group(inView, (p) => p.city).slice(0, 10), (k) => { const ps = inView.filter((p) => p.city === k); map.fitBounds(L.latLngBounds(ps.map((p) => [p.lat, p.lon])).pad(.5), {maxZoom: 12}); }, '', '#1f6fc5');
+    bars($('cReg'), group(filtered, (p) => p.region), (k) => { st.region = st.region === k ? '' : k; refilter(!!st.region); if (!st.region) home(); }, st.region, 'var(--reg)');
+    bars($('cCity'), group(inView, (p) => p.city).slice(0, 10), (k) => { const ps = inView.filter((p) => p.city === k); map.flyToBounds(L.latLngBounds(ps.map((p) => [p.lat, p.lon])).pad(.5), {maxZoom: 12, duration: 1}); }, '', '#1f6fc5');
     table(inView);
   }
   function group(arr, f) { const m = new Map(); for (const p of arr) { const k = f(p) || 'Unknown'; m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); }
   function bars(box, rows, onClick, sel, color) {
-    box.replaceChildren(); const max = Math.max(1, ...rows.map((r) => r[1]));
-    if (!rows.length) { box.append(el('div', 'mut', 'Nothing here with these filters.')); return; }
+    const old = box._m || new Map(), nu = new Map(); const max = Math.max(1, ...rows.map((r) => r[1]));
+    box.replaceChildren();
+    if (!rows.length) { box.append(el('div', 'mut', 'Nothing here with these filters.')); box._m = nu; return; }
     for (const [k, n] of rows) {
-      const r = el('div', 'hb' + (sel === k ? ' sel' : '')); const t = el('div', 't'), i = el('i'); i.style.width = (n / max * 100) + '%'; i.style.background = color; t.append(i);
-      r.append(el('div', 'nm', k), t, el('div', 'n', fmt(n))); r.title = k + ': ' + n + ' companies'; r.onclick = () => onClick(k); box.append(r);
+      let o = old.get(k);
+      if (!o) { const r = el('div', 'hb'), t = el('div', 't'), i = el('i'), nn = el('div', 'n'); i.style.width = '0%'; i.style.background = color; t.append(i); r.append(el('div', 'nm', k), t, nn); o = {r, i, nn}; }
+      o.r.className = 'hb' + (sel === k ? ' sel' : ''); o.nn.textContent = fmt(n); o.r.title = k + ': ' + n + ' companies'; o.r.onclick = () => onClick(k);
+      box.append(o.r); nu.set(k, o); const w = (n / max * 100) + '%'; requestAnimationFrame(() => requestAnimationFrame(() => { o.i.style.width = w; }));
     }
+    box._m = nu;
   }
   document.querySelectorAll('th[data-k]').forEach((th) => th.onclick = () => { const k = th.dataset.k; st.sort = [k, st.sort[0] === k ? -st.sort[1] : (k === 'n' || k === 'last_touch' ? -1 : 1)]; update(); });
   function table(rows) {
@@ -306,6 +365,34 @@ function start(D) {
     }
   }
   map.on('moveend', update);
+  // heat map
+  let heatOn = false, heat = null;
+  const W = {'Client': 3, 'Past client': 1.5, 'Prospect': 1, 'Archive 2024': .5};
+  function drawHeat() { if (heat) map.removeLayer(heat); heat = L.heatLayer(filtered.map((p) => [p.lat, p.lon, (W[p.type] || 1) * (1 + Math.sqrt(p.n) / 2)]), {radius: 28, blur: 22, maxZoom: 11, gradient: {.2: '#2c7bb6', .45: '#abd9e9', .65: '#ffffbf', .8: '#fdae61', 1: '#d7191c'}}).addTo(map); }
+  $('heatBtn').onclick = () => { heatOn = !heatOn; $('heatBtn').classList.toggle('on', heatOn);
+    if (heatOn) { drawHeat(); map.removeLayer(cluster); } else { if (heat) map.removeLayer(heat); heat = null; map.addLayer(cluster); } };
+  // pulsing pins: who to contact today
+  const pulse = L.layerGroup().addTo(map);
+  for (const r of ((D.answers || {}).q3_contact_today || {}).rows || []) {
+    const p = D.places.find((x) => x.account === r.account); if (!p) continue;
+    const red = r.action === 'Reply';
+    L.marker([p.lat, p.lon], {icon: L.divIcon({html: '<span class="pulse ' + (red ? 'red' : 'amb') + '"></span>', className: '', iconSize: [16, 16]}), zIndexOffset: 1000})
+      .bindTooltip(() => { const d = tip(p); d.prepend(el('div', 'badge ' + (red ? 'b-red' : 'b-amb'), r.action + (r.waiting_days ? ' · ' + r.waiting_days + ' days' : ''))); return d; }, {className: 'tt', direction: 'top', offset: [0, -10], opacity: 1})
+      .on('click', () => openProfile(p.account, false)).addTo(pulse);
+  }
+  // quick search with suggestions
+  const sg = $('sugg'); let hits = [], ai = 0;
+  const showS = () => { sg.replaceChildren(); hits.forEach((h, j) => { const d = el('div', j === ai ? 'a' : ''); d.append(el('span', null, h.label), el('small', null, h.sub)); d.onmousedown = (e) => { e.preventDefault(); pick(j); }; sg.append(d); }); sg.classList.toggle('on', hits.length > 0); };
+  const pick = (j) => { const h = hits[j]; if (!h) return; sg.classList.remove('on'); openProfile(h.acct, true); };
+  $('fQ').addEventListener('input', (e) => { const q = e.target.value.trim().toLowerCase(); ai = 0; hits = [];
+    if (q.length >= 2) {
+      const seen = new Map();
+      for (const p of D.places) { if (!p.account.toLowerCase().includes(q)) continue; const h = seen.get(p.account); if (h) { h.k++; h.sub = (LBL[p.type] || p.type) + ' · ' + h.k + ' sites'; continue; } if (seen.size >= 8) continue; const n = {label: p.account, sub: (LBL[p.type] || p.type) + ' · ' + p.city, acct: p.account, k: 1}; seen.set(p.account, n); hits.push(n); }
+      for (const r of D.people) { if (hits.length >= 8) break; const p = r.place && D.places.find((x) => x.id === r.place); if (p && String(r.name).toLowerCase().includes(q)) hits.push({label: r.name, sub: (r.title ? r.title + ' · ' : '') + p.account, acct: p.account}); }
+    } showS(); });
+  $('fQ').addEventListener('keydown', (e) => { if (!hits.length) return; if (e.key === 'ArrowDown') { ai = (ai + 1) % hits.length; showS(); e.preventDefault(); } else if (e.key === 'ArrowUp') { ai = (ai - 1 + hits.length) % hits.length; showS(); e.preventDefault(); } else if (e.key === 'Enter') { pick(ai); e.preventDefault(); } });
+  $('fQ').addEventListener('blur', () => setTimeout(() => sg.classList.remove('on'), 150));
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('fQ').focus(); } });
   // ---- answers + profiles (data from build_sales_answers.py)
   const A = D.answers || {}, P = D.profiles || {};
   const placeByAcct = new Map(D.places.map((p) => [p.account, p]));
@@ -330,7 +417,7 @@ function start(D) {
   if (g.gap != null) {
     $('aGapT').textContent = money(g.gap);
     const box = $('aGap'), sp = el('div', 'split'), tot = g.goal || 60000;
-    [[g.billing_now, '#2e9d57'], [g.growth_from_clients, '#1f6fc5'], [g.still_from_new_clients, '#e0a100']].forEach(([v, c]) => { const i = el('i'); i.style.width = (v / tot * 100) + '%'; i.style.background = c; sp.append(i); });
+    [[g.billing_now, '#2e9d57'], [g.growth_from_clients, '#1f6fc5'], [g.still_from_new_clients, '#e0a100']].forEach(([v, c]) => { const i = el('i'); grow(i, (v / tot * 100) + '%'); i.style.background = c; sp.append(i); });
     box.append(sp, el('div', 'mut', 'Green: billed now ' + money(g.billing_now) + ' · Blue: growing current clients ' + money(g.growth_from_clients) + ' · Amber: new clients still needed ' + money(g.still_from_new_clients)));
     box.append(el('div', 'q', 'Clients to grow next, by dollars missing')); box.lastChild.style.marginTop = '10px';
   }
@@ -347,12 +434,24 @@ function start(D) {
 
   // profile drawer
   const dr = $('drawer');
-  $('drClose').onclick = () => dr.classList.remove('open');
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dr.classList.remove('open'); });
+  const radLayer = L.layerGroup().addTo(map);
+  const closeDr = () => { dr.classList.remove('open'); radLayer.clearLayers(); };
+  $('drClose').onclick = closeDr;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDr(); $('sugg').classList.remove('on'); } });
+  function nearby(pl0, box, r) {
+    radLayer.clearLayers(); box.replaceChildren();
+    const c = L.circle([pl0.lat, pl0.lon], {radius: r * 1000, color: '#1f6fc5', weight: 2, fillOpacity: .08, dashArray: '6 6'}).addTo(radLayer);
+    map.flyToBounds(c.getBounds().pad(.1), {duration: 1});
+    const want = pl0.type === 'Prospect' ? ['Client', 'Past client', 'Prospect'] : ['Prospect'];
+    const list = D.places.filter((p) => p !== pl0 && want.includes(p.type)).map((p) => [p, km(pl0.lat, pl0.lon, p.lat, p.lon)]).filter((x) => x[1] <= r).sort((a, b) => (a[0].type === 'Client' ? -1 : 0) - (b[0].type === 'Client' ? -1 : 0) || a[1] - b[1] || b[0].n - a[0].n);
+    box.append(el('div', 'mut', list.length + ' within ' + r + ' km (approx., pins sit at city centres)'));
+    list.slice(0, 25).forEach(([p, d]) => { const rr = el('div', 'ar'); rr.append(el('b', null, p.account), el('span', 'badge ' + (p.type === 'Client' ? 'b-green' : 'b-blue'), LBL[p.type] || p.type), el('div', 'x', p.city + ' · ' + (d < 1 ? 'same city' : Math.round(d) + ' km') + ' · ' + p.n + ' contacts')); rr.onclick = () => openProfile(p.account, true); box.append(rr); });
+  }
   const link = (txt) => { if (/^https:\/\//.test(txt)) { const a = el('a', null, txt.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)); a.href = txt; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; } return document.createTextNode(txt); };
   function openProfile(acct, fly) {
     const pl0 = placeByAcct.get(acct), pr = P[acct] || {};
-    if (fly && pl0) { const m = markers.get(pl0.id); map.setView([pl0.lat, pl0.lon], Math.max(map.getZoom(), 11)); }
+    radLayer.clearLayers();
+    if (fly && pl0) map.flyTo([pl0.lat, pl0.lon], Math.max(map.getZoom(), 11), {duration: 1.1});
     const type = pr.type || (pl0 && pl0.type) || '';
     $('drT').textContent = acct;
     $('drM').textContent = [LBL[type] || type, pr.status || (pl0 && pl0.status), (pr.priority || (pl0 && pl0.priority)) && (pr.priority || pl0.priority) !== '-' ? 'Priority ' + (pr.priority || pl0.priority) : '', pr.region || (pl0 && pl0.region)].filter(Boolean).join(' · ');
@@ -389,24 +488,31 @@ function start(D) {
     sec('Sources'); b.append(el('div', 'mut', pr.sources || (pl0 && pl0.sources) || '-'));
     if (pr.lookup_sources && pr.lookup_sources.length) { const ul = el('ul'); pr.lookup_sources.forEach((u) => { const li = el('li'); li.append(link(u)); ul.append(li); }); b.append(ul); }
     if (pr.lookup_updated) b.append(el('div', 'mut', 'Researched ' + pr.lookup_updated));
+    if (pl0) {
+      const h = el('h5', null, pl0.type === 'Prospect' ? 'Clients and prospects nearby' : 'Prospects nearby'); const rb = el('div', 'rad'), box = el('div');
+      [10, 25, 50, 100].forEach((r) => { const bt = el('button', r === 25 ? 'on' : '', r + ' km'); bt.type = 'button'; bt.onclick = () => { rb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === bt)); nearby(pl0, box, r); }; rb.append(bt); });
+      const nb = el('div'); nb.append(h, rb, box);
+      const anchor = b.querySelector('h5'); b.insertBefore(nb, anchor);
+      const go = () => nearby(pl0, box, 25); if (fly) setTimeout(go, 1150); else go();
+    }
     dr.classList.add('open');
   }
 
   // ---- plan
   const s = D.summary[0] || {};
-  $('kBill').textContent = money(s.current); $('kGap').textContent = money(s.gap_to_goal);
-  $('kBar').style.width = Math.min(100, s.current / s.goal * 100) + '%'; $('kBillS').textContent = Math.round(s.current / s.goal * 100) + '% of the $60K goal';
+  countTo($('kBill'), s.current, money); countTo($('kGap'), s.gap_to_goal, money);
+  grow($('kBar'), Math.min(100, s.current / s.goal * 100) + '%'); $('kBillS').textContent = Math.round(s.current / s.goal * 100) + '% of the $60K goal';
   $('planN').textContent = 'billing tracker, before HST';
   for (const x of D.plan.filter((x) => Number(x.target) > 0)) {
     const r = el('div', 'r'); r.title = x.next_step || '';
     const t = el('div', 't'), i = el('i'); const pct = Math.min(100, Number(x.current) / Number(x.target) * 100 || 0);
-    i.style.width = pct + '%'; i.style.background = pct >= 100 ? '#2e9d57' : pct >= 60 ? '#1f6fc5' : '#e0a100'; t.append(i);
+    grow(i, pct + '%'); i.style.background = pct >= 100 ? '#2e9d57' : pct >= 60 ? '#1f6fc5' : '#e0a100'; t.append(i);
     r.append(el('div', null, String(x.client).replace(/ (Inc\.?|Canada|Systems|Logistics|Transportation.*|Limited)$/i, '')), t, el('div', 'mut', money(x.current) + ' of ' + money(x.target)));
     $('plan').append(r);
   }
   for (const x of D.systems) {
     const r = el('div', 'r'); const t = el('div', 't'), i = el('i'); const pct = Math.min(100, s.current / x.threshold * 100);
-    i.style.width = pct + '%'; i.style.background = x.state === 'Built' ? '#2e9d57' : x.state === 'Building' ? '#1f6fc5' : '#c9ced6'; t.append(i);
+    grow(i, pct + '%'); i.style.background = x.state === 'Built' ? '#2e9d57' : x.state === 'Building' ? '#1f6fc5' : '#c9ced6'; t.append(i);
     r.append(el('div', null, x.system), t, el('div', 'mut', x.state + ' · ' + money(x.threshold))); $('sys').append(r);
   }
   refilter();
