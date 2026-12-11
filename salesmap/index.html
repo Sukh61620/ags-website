@@ -559,6 +559,7 @@ function start(D) {
   (ch.new_email_contacts || []).forEach((r) => row($('aChg'), r.name, 'new', r.account + ' · first email ' + r.first, r.account, 'b-green'));
   (ch.lookups_updated || []).forEach((n) => row($('aChg'), n, 'researched', 'Company lookup updated', n, 'b-blue'));
   if (!(ch.new_email_contacts || []).length && !(ch.lookups_updated || []).length) empty($('aChg'), 'No changes yet this week.');
+  (A.recent_notes || []).slice(0, 10).forEach((r) => row($('aChg'), r.account, 'note', String(r.date || '').slice(0, 10) + (r.contact ? ' · ' + r.contact : '') + ' · ' + r.text, r.account, 'b-blue'));
   // gap
   const g = A.q1_gap || {};
   if (g.gap != null) {
@@ -622,7 +623,7 @@ function start(D) {
       const ct = allC.find((c) => c.name === nsel.value && c.email) || allC.find((c) => c.name === nsel.value) || {}; const n = {acct, contact: nsel.value, contact_email: ct.email || '', text: t, ts: new Date().toISOString()};
       const loc = loadNotes(); loc.push(n); localStorage.setItem('agsNotes', JSON.stringify(loc));
       const body = t + '\n\n---\naccount: ' + acct + '\ncontact: ' + nsel.value + '\nemail: ' + (ct.email || '') + '\nwritten: ' + n.ts;
-      location.href = 'mailto:Sukh@alliedglobalsolutions.ca?subject=' + encodeURIComponent('NOTE: ' + acct + ' || ' + nsel.value) + '&body=' + encodeURIComponent(body);
+      location.href = 'mailto:Sukh@alliedglobalsolutions.ca?subject=' + encodeURIComponent('NOTE: ' + acct + ' || ' + nsel.value + ' || ' + (t.replace(/\s+/g, ' ').length > 180 ? t.replace(/\s+/g, ' ').slice(0, 177) + '...' : t.replace(/\s+/g, ' '))) + '&body=' + encodeURIComponent(body);
       ta.value = ''; renderNotes(); refreshContactNotes();
     };
     form.append(nsel, ta, sv, el('div', 'mut', 'Save opens an email to yourself. Press Send and it is filed into the Sales Master with tonight\'s sync.'));
