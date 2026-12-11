@@ -143,6 +143,11 @@ body.tab-map #drawer{top:56px;box-shadow:-2px 0 12px rgba(0,0,0,.12)}
 #mtF{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}#mtF .chip{box-shadow:0 3px 10px rgba(0,0,0,.12)}
 #bigSugg{width:min(460px,86vw)}
 body.tab-map.dopen .mbar{right:calc(min(480px,100vw) + 64px)}
+details.site{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+details.site summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;list-style:none}
+details.site summary::-webkit-details-marker{display:none}details.site summary:before{content:"▸";color:var(--mut);transition:transform .15s}details.site[open] summary:before{transform:rotate(90deg)}
+.goto{margin-left:auto;font-size:12px;color:var(--blue);text-decoration:none}
+.dept{margin:10px 0 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -414,7 +419,7 @@ function start(D) {
   function attachSearch(inp, sg, onPick) {
     let hits = [], ai = 0;
     const showS = () => { sg.replaceChildren(); hits.forEach((h, j) => { const d = el('div', j === ai ? 'a' : ''); d.append(el('span', null, h.label), el('small', null, h.sub)); d.onmousedown = (e) => { e.preventDefault(); pick(j); }; sg.append(d); }); sg.classList.toggle('on', hits.length > 0); };
-    const pick = (j) => { const h = hits[j]; if (!h) return; sg.classList.remove('on'); inp.blur(); if (onPick) onPick(h); if (h.city) openCity(h.city); else openProfile(h.acct, true); };
+    const pick = (j) => { const h = hits[j]; if (!h || h.none) return; sg.classList.remove('on'); inp.blur(); if (h.mail) { location.href = 'mailto:Sukh@alliedglobalsolutions.ca?subject=' + encodeURIComponent('LOOKUP: ' + h.mail); return; } if (onPick) onPick(h); if (h.city) openCity(h.city); else openProfile(h.acct, true); };
     inp.addEventListener('input', () => { const q = inp.value.trim().toLowerCase(); ai = 0; hits = [];
       if (q.length >= 2) {
         const seen = new Map(), cities = new Map();
@@ -422,7 +427,12 @@ function start(D) {
           if (p.city && p.city.toLowerCase().startsWith(q)) cities.set(p.city, (cities.get(p.city) || 0) + 1);
           if (!p.account.toLowerCase().includes(q)) continue; const h = seen.get(p.account); if (h) { h.k++; h.sub = (LBL[p.type] || p.type) + ' · ' + h.k + ' sites'; continue; } if (seen.size >= 7) continue; const n = {label: p.account, sub: (LBL[p.type] || p.type) + ' · ' + p.city, acct: p.account, k: 1}; seen.set(p.account, n); hits.push(n); }
         hits.unshift(...[...cities].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, k]) => ({label: c, sub: 'City · ' + k + ' companies on the map', city: c})));
+        for (const [k, v] of Object.entries(P)) { if (v.type === 'Lookup' && k.toLowerCase().includes(q) && !seen.has(k)) hits.push({label: k, sub: 'Looked up' + (v.lookup_updated ? ' ' + v.lookup_updated : ''), acct: k}); }
         for (const r of D.people) { if (hits.length >= 12) break; const p = r.place && D.places.find((x) => x.id === r.place); if (p && String(r.name).toLowerCase().includes(q)) hits.push({label: r.name, sub: (r.title ? r.title + ' · ' : '') + p.account, acct: p.account}); }
+        const raw = inp.value.trim();
+        const qd = ((A.lookup_queue) || []).find((x) => String(x.company || x.name || x).toLowerCase().includes(q));
+        if (qd) hits.push({label: String(qd.company || qd.name || qd), sub: 'Requested' + (qd.requested ? ' ' + qd.requested : '') + ', being looked up', none: true});
+        else if (raw.length >= 3) hits.push({label: 'Look up "' + raw + '"', sub: !hits.length ? 'Not in our list: email a lookup request' : 'Research a new company', mail: raw});
       } showS(); });
     inp.addEventListener('keydown', (e) => { if (!hits.length) return; if (e.key === 'ArrowDown') { ai = (ai + 1) % hits.length; showS(); e.preventDefault(); } else if (e.key === 'ArrowUp') { ai = (ai - 1 + hits.length) % hits.length; showS(); e.preventDefault(); } else if (e.key === 'Enter') { pick(ai); e.preventDefault(); } });
     inp.addEventListener('blur', () => setTimeout(() => sg.classList.remove('on'), 150));
@@ -527,13 +537,38 @@ function start(D) {
       sec('Staffing agencies they use'); const ul = el('ul');
       pr.agencies.forEach((a) => { const li = el('li'); li.append(el('b', null, a.agency)); if (a.evidence) li.append(document.createTextNode(': ' + a.evidence)); if (a.source) { li.append(el('br')); li.append(link(a.source)); } ul.append(li); }); b.append(ul);
     }
-    const cts = pr.contacts || (pl0 ? pl0.ppl : []);
-    sec('Contacts (' + (pr.contacts_total || cts.length) + ')');
-    if (!cts.length) b.append(el('div', 'nx', 'No sales contact yet: add one (operations and finance people are kept out of sales).'));
-    cts.slice(0, 60).forEach((c) => { const d = el('div', 'ct'); d.append(el('b', null, c.name || '(no name)')); if (c.title) d.append(document.createTextNode(' · ' + c.title));
-      const l2 = el('div', 'mut'); if (c.email) { const a = el('a', null, c.email); a.href = 'mailto:' + c.email; l2.append(a); } if (c.phone) l2.append(document.createTextNode((c.email ? ' · ' : '') + String(c.phone).replace(/^'+/, ''))); if (c.city) l2.append(document.createTextNode(' · ' + c.city)); if (c.stage) l2.append(document.createTextNode(' · ' + c.stage)); d.append(l2); b.append(d); });
-    const sites = pr.sites || (pl0 ? [{city: pl0.city, province: pl0.province}] : []);
-    if (sites.length) { sec('Locations'); const ul = el('ul'); sites.forEach((x) => { const li = el('li'); li.append(el('b', null, x.name || x.city)); const t = [x.name ? x.city : '', x.province, x.address, x.what].filter(Boolean).join(' · '); if (t) li.append(document.createTextNode(' · ' + t)); ul.append(li); }); b.append(ul); }
+    const ctRow = (c) => { const d = el('div', 'ct'); d.append(el('b', null, c.name || '(no name)')); if (c.title) d.append(document.createTextNode(' · ' + c.title));
+      const l2 = el('div', 'mut'); if (c.email) { const a = el('a', null, c.email); a.href = 'mailto:' + c.email; l2.append(a); } if (c.phone) l2.append(document.createTextNode((c.email ? ' · ' : '') + String(c.phone).replace(/^'+/, ''))); if (c.last_email) l2.append(document.createTextNode(' · last email ' + c.last_email)); if (c.stage) l2.append(document.createTextNode(' · ' + c.stage)); d.append(l2); return d; };
+    if (pr.company_facts && Object.keys(pr.company_facts).length) { sec('Company facts'); const f = el('div', 'facts'); Object.entries(pr.company_facts).filter(([, v]) => v != null && v !== '').slice(0, 9).forEach(([k, v]) => { const d = el('div'); d.append(el('small', null, k.replace(/_/g, ' ')), /^https?:\/\//.test(String(v)) ? link(String(v)) : el('b', null, String(v))); f.append(d); }); b.append(f); }
+    const sg2 = pr.site_groups || [];
+    if (sg2.length) {
+      const nC = sg2.reduce((t, g) => t + (g.contacts || []).length, 0);
+      sec('Sites (' + sg2.length + ') · ' + nC + ' contacts');
+      if (!nC) b.append(el('div', 'nx', 'No sales contact yet: add one (operations and finance people are kept out of sales).'));
+      sg2.forEach((g, gi) => {
+        const det = el('details', 'site'); if (gi < 3 || g.staffing) det.open = true;
+        const sm = el('summary'); sm.append(el('b', null, g.site + (g.city && g.city !== g.site ? ' · ' + g.city : '')));
+        const meta = [(g.contacts || []).length + ' contacts', g.last_email ? 'last email ' + g.last_email : ''].filter(Boolean).join(' · ');
+        sm.append(el('span', 'mut', ' ' + meta));
+        if (g.staffing) sm.append(el('span', 'badge b-green', 'We staff' + (g.staffing.workers ? ': ' + g.staffing.workers + ' workers' : '')));
+        if (g.lat != null) { const go = el('a', 'goto', 'Show on map'); go.href = '#'; go.onclick = (e) => { e.preventDefault(); e.stopPropagation(); map.flyTo([g.lat, g.lon], 13, {duration: 1}); }; sm.append(go); }
+        det.append(sm);
+        if (g.staffing) det.append(el('div', 'mut', 'Week ' + (g.staffing.week || '') + ': ' + (g.staffing.workers || 0) + ' workers · ' + money(g.staffing.billed_before_hst) + ' billed before HST' + (g.staffing.invoices && g.staffing.invoices.length ? ' · invoices ' + g.staffing.invoices.join(', ') : '')));
+        const byD = new Map(); (g.contacts || []).forEach((c) => { const k = c.department || 'Other / unknown'; if (!byD.has(k)) byD.set(k, []); byD.get(k).push(c); });
+        [...byD].sort((a, b2) => (a[0] === 'Other / unknown') - (b2[0] === 'Other / unknown') || b2[1].length - a[1].length).forEach(([dpt, cs]) => { det.append(el('div', 'dept', dpt + ' (' + cs.length + ')')); cs.forEach((c) => det.append(ctRow(c))); });
+        if (!(g.contacts || []).length) det.append(el('div', 'mut', 'No contacts at this site yet.'));
+        b.append(det);
+      });
+      if (pr.unknown_site_contacts) b.append(el('div', 'mut', pr.unknown_site_contacts + ' more contacts with no known site.'));
+    } else {
+      const cts = pr.contacts || (pl0 ? pl0.ppl : []);
+      sec('Contacts (' + (pr.contacts_total || cts.length) + ')');
+      if (!cts.length) b.append(el('div', 'nx', 'No sales contact yet: add one (operations and finance people are kept out of sales).'));
+      cts.slice(0, 60).forEach((c) => b.append(ctRow(c)));
+      const sites = pr.sites || (pl0 ? [{city: pl0.city, province: pl0.province}] : []);
+      if (sites.length) { sec('Locations'); const ul = el('ul'); sites.forEach((x) => { const li = el('li'); li.append(el('b', null, x.name || x.city)); const t = [x.name ? x.city : '', x.province, x.address, x.what].filter(Boolean).join(' · '); if (t) li.append(document.createTextNode(' · ' + t)); ul.append(li); }); b.append(ul); }
+    }
+    if (pr.related_accounts && pr.related_accounts.length) { sec('Related accounts'); pr.related_accounts.forEach((r) => { const nm = typeof r === 'string' ? r : (r.account || r.name); const rr = el('div', 'ar'); rr.append(el('b', null, nm), el('span', 'badge b-blue', typeof r === 'object' && r.city ? r.city : 'open')); rr.onclick = () => openProfile(nm, true); b.append(rr); }); }
     if (pr.notes && pr.notes.length) { sec('Notes'); const ul = el('ul'); pr.notes.forEach((n) => ul.append(el('li', null, n))); b.append(ul); }
     sec('Sources'); b.append(el('div', 'mut', pr.sources || (pl0 && pl0.sources) || '-'));
     if (pr.lookup_sources && pr.lookup_sources.length) { const ul = el('ul'); pr.lookup_sources.forEach((u) => { const li = el('li'); li.append(link(u)); ul.append(li); }); b.append(ul); }
