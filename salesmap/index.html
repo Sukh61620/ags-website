@@ -154,6 +154,12 @@ details.site summary::-webkit-details-marker{display:none}details.site summary:b
 a.lk{display:inline-block;margin:12px 0 6px;background:var(--blue);color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600}
 #dcL ul{margin:6px 0 0;padding-left:18px;font-size:12px;max-height:220px;overflow:auto}#dcL li{margin:3px 0}
 
+.nform{display:flex;flex-direction:column;gap:6px;background:var(--soft);border-radius:10px;padding:10px;margin-bottom:8px}
+.nform select,.nform textarea{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--card);color:var(--ink);resize:vertical}
+.nsave{align-self:flex-start;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.note{border-left:3px solid var(--blue);padding:6px 10px;margin:6px 0;background:var(--soft);border-radius:0 8px 8px 0}
+.note .badge{margin-left:6px}.cnote{font-size:12px;color:var(--ink);background:var(--soft);border-radius:6px;padding:3px 8px;margin-top:4px;font-style:italic}
+.ct .goto{margin-left:8px}
 </style>
 </head>
 <body>
@@ -296,6 +302,14 @@ function start(D) {
   for (const p of D.places) { if (p.name) NMAP.set(p.account, p.name); if (p.short) SHORT.set(p.account, p.short); }
   for (const [k, v] of Object.entries(D.profiles || {})) { if (v.name && !NMAP.has(k)) NMAP.set(k, v.name); }
   const NM = (a) => NMAP.get(a) || a;
+  const loadNotes = () => { try { return JSON.parse(localStorage.getItem('agsNotes') || '[]'); } catch (e) { return []; } };
+  const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  function notesFor(acct, pr) {
+    const syn = (pr.notes_log || []).map((x) => Object.assign({synced: true}, x));
+    const loc = loadNotes().filter((n) => n.acct === acct && !syn.some((x) => same(x.text, n.text)));
+    return syn.concat(loc).sort((a, b) => String(b.date || b.ts || '').localeCompare(String(a.date || a.ts || '')));
+  }
+  { const PP = D.profiles || {}; const keep = loadNotes().filter((n) => !((PP[n.acct] || {}).notes_log || []).some((x) => same(x.text, n.text))); localStorage.setItem('agsNotes', JSON.stringify(keep)); }
   const markers = new Map(); const placeByAcct2 = new Set(D.places.map((p) => p.account));
   for (const p of D.places) {
     const exact = p.loc_quality === 'street' || p.loc_quality === 'postal', j = exact ? 0 : .003;
@@ -592,6 +606,29 @@ function start(D) {
     const b = $('drB'); b.replaceChildren(); b.scrollTop = 0;
     const sec = (t) => b.append(el('h5', null, t));
     if (pr.next_step || pr.next_date) { const n = el('div', 'nx'); n.append(el('b', null, 'Next step: '), document.createTextNode((pr.next_step || '') + (pr.next_date ? ' (by ' + pr.next_date + ')' : ''))); b.append(n); }
+    // ---- notes (company or contact): saved in the browser at once, emailed to Sukh@ so the daily sync files them
+    const allC = []; (pr.site_groups || []).forEach((g) => (g.contacts || []).forEach((c) => allC.push(c))); if (!allC.length) (pr.contacts || (pl0 ? pl0.ppl : [])).forEach((c) => allC.push(c));
+    const nh = el('h5'); b.append(nh);
+    const form = el('div', 'nform'), nsel = el('select'), ta = el('textarea'), sv = el('button', 'nsave', 'Save note'), nb = el('div');
+    nsel.append(new Option('Whole company', '')); [...new Set(allC.map((c) => c.name).filter(Boolean))].forEach((n) => nsel.append(new Option(n, n)));
+    ta.rows = 3; ta.placeholder = 'Add a note: call outcome, who to ask, next step…'; sv.type = 'button';
+    const renderNotes = () => {
+      const ns = notesFor(acct, pr); nh.textContent = 'Notes (' + ns.length + ')'; nb.replaceChildren();
+      if (!ns.length) nb.append(el('div', 'mut', 'No notes yet.'));
+      ns.forEach((n) => { const d = el('div', 'note'); d.append(el('div', null, n.text)); const m = el('div', 'mut', [String(n.date || n.ts || '').slice(0, 10), n.contact ? 'about ' + n.contact : 'company note'].filter(Boolean).join(' · ')); if (!n.synced) m.append(el('span', 'badge b-amb', 'syncing')); d.append(m); nb.append(d); });
+    };
+    sv.onclick = () => {
+      const t = ta.value.trim(); if (!t) { ta.focus(); return; }
+      const ct = allC.find((c) => c.name === nsel.value && c.email) || allC.find((c) => c.name === nsel.value) || {}; const n = {acct, contact: nsel.value, contact_email: ct.email || '', text: t, ts: new Date().toISOString()};
+      const loc = loadNotes(); loc.push(n); localStorage.setItem('agsNotes', JSON.stringify(loc));
+      const body = t + '\n\n---\naccount: ' + acct + '\ncontact: ' + nsel.value + '\nemail: ' + (ct.email || '') + '\nwritten: ' + n.ts;
+      location.href = 'mailto:Sukh@alliedglobalsolutions.ca?subject=' + encodeURIComponent('NOTE: ' + acct + ' || ' + nsel.value) + '&body=' + encodeURIComponent(body);
+      ta.value = ''; renderNotes(); refreshContactNotes();
+    };
+    form.append(nsel, ta, sv, el('div', 'mut', 'Save opens an email to yourself. Press Send and it is filed into the Sales Master with tonight\'s sync.'));
+    b.append(form, nb); renderNotes();
+    const cNoteBoxes = [];
+    const refreshContactNotes = () => cNoteBoxes.forEach(([c, box]) => { box.replaceChildren(); notesFor(acct, pr).filter((n) => n.contact && n.contact === c.name).forEach((n) => box.append(el('div', 'cnote', '“' + n.text + '” · ' + String(n.date || n.ts || '').slice(0, 10)))); });
     const e = pr.email;
     if (pr.billing && (pr.billing.this_week || pr.billing.target)) {
       sec('Billing (before HST)'); const f = el('div', 'facts');
@@ -612,7 +649,7 @@ function start(D) {
       pr.agencies.forEach((a) => { const li = el('li'); li.append(el('b', null, a.agency)); if (a.evidence) li.append(document.createTextNode(': ' + a.evidence)); if (a.source) { li.append(el('br')); li.append(link(a.source)); } ul.append(li); }); b.append(ul);
     }
     const ctRow = (c) => { const d = el('div', 'ct'); d.append(el('b', null, c.name || '(no name)')); if (c.title) d.append(document.createTextNode(' · ' + c.title));
-      const l2 = el('div', 'mut'); if (c.email) { const a = el('a', null, c.email); a.href = 'mailto:' + c.email; l2.append(a); } if (c.phone) l2.append(document.createTextNode((c.email ? ' · ' : '') + String(c.phone).replace(/^'+/, ''))); if (c.last_email) l2.append(document.createTextNode(' · last email ' + c.last_email)); if (c.stage) l2.append(document.createTextNode(' · ' + c.stage)); d.append(l2); return d; };
+      const l2 = el('div', 'mut'); if (c.email) { const a = el('a', null, c.email); a.href = 'mailto:' + c.email; l2.append(a); } if (c.phone) l2.append(document.createTextNode((c.email ? ' · ' : '') + String(c.phone).replace(/^'+/, ''))); if (c.last_email) l2.append(document.createTextNode(' · last email ' + c.last_email)); if (c.stage) l2.append(document.createTextNode(' · ' + c.stage)); d.append(l2); const nl = el('a', 'goto', '+ note'); nl.href = '#'; nl.onclick = (e) => { e.preventDefault(); nsel.value = c.name || ''; form.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => ta.focus(), 300); }; d.firstChild.after ? d.insertBefore(nl, d.children[1] || null) : d.append(nl); const cb = el('div'); d.append(cb); cNoteBoxes.push([c, cb]); return d; };
     if (pr.company_facts && Object.keys(pr.company_facts).length) { sec('Company facts'); const f = el('div', 'facts'); Object.entries(pr.company_facts).filter(([, v]) => v != null && v !== '').slice(0, 9).forEach(([k, v]) => { const d = el('div'); d.append(el('small', null, k.replace(/_/g, ' ')), /^https?:\/\//.test(String(v)) ? link(String(v)) : el('b', null, String(v))); f.append(d); }); b.append(f); }
     const sg2 = pr.site_groups || [];
     if (sg2.length) {
@@ -656,10 +693,11 @@ function start(D) {
         d.append(l2); b.append(d);
       });
     }
-    if (pr.notes && pr.notes.length) { sec('Notes'); const ul = el('ul'); pr.notes.forEach((n) => ul.append(el('li', null, n))); b.append(ul); }
+    if (pr.notes && pr.notes.length) { sec('Research notes'); const ul = el('ul'); pr.notes.forEach((n) => ul.append(el('li', null, n))); b.append(ul); }
     sec('Sources'); b.append(el('div', 'mut', pr.sources || (pl0 && pl0.sources) || '-'));
     if (pr.lookup_sources && pr.lookup_sources.length) { const ul = el('ul'); pr.lookup_sources.forEach((u) => { const li = el('li'); li.append(link(u)); ul.append(li); }); b.append(ul); }
     if (pr.lookup_updated) b.append(el('div', 'mut', 'Researched ' + pr.lookup_updated));
+    refreshContactNotes();
     if (pl0) {
       const h = el('h5', null, pl0.type === 'Prospect' ? 'Clients and prospects nearby' : 'Prospects nearby'); const rb = el('div', 'rad'), box = el('div');
       [10, 25, 50, 100].forEach((r) => { const bt = el('button', r === 25 ? 'on' : '', r + ' km'); bt.type = 'button'; bt.onclick = () => { rb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === bt)); nearby(pl0, box, r); }; rb.append(bt); });
