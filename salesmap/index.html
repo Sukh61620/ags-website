@@ -6,44 +6,69 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AGS Sales Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="">
 <style>
+:root{--navy:#0f2742;--blue:#1f6fc5;--green:#2e9d57;--purple:#8e44ad;--grey:#8a8f98;--amber:#e0a100;--bg:#eef1f5;--card:#fff;--line:#e2e6ec;--ink:#1b2430;--mut:#6a7381}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:"Inter Tight",system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2430;background:#f5f6f8}
-#lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0f2742}
-#lock form{background:#fff;padding:28px;border-radius:12px;width:min(360px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.3)}
-#lock h1{margin:0 0 6px;font-size:20px}#lock p{margin:0 0 16px;color:#667;font-size:14px}
-#lock input[type=password]{width:100%;padding:10px;font:inherit;border:1px solid #ccd;border-radius:8px}
-#lock button{margin-top:12px;width:100%;padding:10px;font:inherit;font-weight:600;color:#fff;background:#1f5fa8;border:0;border-radius:8px;cursor:pointer}
-#lock label{display:flex;gap:6px;align-items:center;font-size:13px;color:#556;margin-top:10px}
+html,body{margin:0;font-family:"Inter Tight",system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+#lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--navy);z-index:9999}
+#lock form{background:#fff;padding:28px;border-radius:14px;width:min(360px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#lock h1{margin:0 0 6px;font-size:20px}#lock p{margin:0 0 16px;color:var(--mut);font-size:14px}
+#lock input[type=password]{width:100%;padding:11px;font:inherit;border:1px solid #ccd;border-radius:8px}
+#lock button{margin-top:12px;width:100%;padding:11px;font:inherit;font-weight:600;color:#fff;background:var(--blue);border:0;border-radius:8px;cursor:pointer}
+#lock label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);margin-top:10px}
 #err{color:#c62828;font-size:13px;min-height:18px;margin-top:8px}
-#app{display:none;height:100%;flex-direction:column}
-header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid #e1e4ea;font-size:14px}
-header h1{font-size:17px;margin:0 10px 0 0}
-header label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
-header select,header input[type=search]{font:inherit;padding:4px 6px;border:1px solid #ccd;border-radius:6px;background:#fff}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
-#count{color:#667;font-size:12px}
-main{flex:1;display:flex;min-height:0}
-#map{flex:1;min-width:0}
-aside{width:380px;max-width:45vw;background:#fff;border-left:1px solid #e1e4ea;overflow:auto;padding:14px}
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid #ccd;background:#fff;cursor:pointer}
-.tabs button.on{background:#1d2430;color:#fff;border-color:#1d2430}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kpi{border:1px solid #e1e4ea;border-radius:8px;padding:8px}.kpi .l{font-size:12px;color:#667}.kpi .v{font-size:22px;font-weight:600}
-.muted{color:#667;font-size:12px}
-h3{font-size:15px;margin:14px 0 6px}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px;border-bottom:1px solid #eef}
-.bar{display:grid;grid-template-columns:120px 1fr auto;gap:6px;align-items:center;font-size:13px;margin:5px 0}
-.track{height:9px;background:#e8eaef;border-radius:4px;overflow:hidden}.fill{height:100%}
-.co{border-top:1px solid #eef;padding:10px 0}.co:first-of-type{border-top:0}
-.pill{display:inline-block;font-size:11px;padding:0 7px;border-radius:999px;border:1px solid currentColor;margin-left:5px}
-.person{font-size:13px;margin:5px 0 0 10px}.person a{color:#1f5fa8}
-.leaflet-popup-content{font-size:13px}
-@media(max-width:800px){main{flex-direction:column}aside{width:auto;max-width:none;height:45%;border-left:0;border-top:1px solid #e1e4ea}}
+#app{display:none}
+.top{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}.top .sub{color:#a9b8cc;font-size:12px}
+.top .sp{flex:1}
+.wrap{padding:14px 18px 30px;max-width:1700px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid var(--line);position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--blue))}
+.kpi .l{font-size:12px;color:var(--mut);font-weight:500}.kpi .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:11px;color:var(--mut);margin-top:2px}
+.gbar{height:6px;background:#e7ebf0;border-radius:4px;margin-top:6px;overflow:hidden}.gbar i{display:block;height:100%;background:var(--green)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:13px;user-select:none}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .d{width:9px;height:9px;border-radius:50%}
+.filters select,.filters input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.filters input{min-width:220px}
+.active{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:#e6effa;color:var(--blue);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
+.tag:after{content:" ×"}
+.reset{margin-left:auto;color:var(--blue);background:none;border:0;font:inherit;cursor:pointer}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.card h2{font-size:14px;margin:0 0 8px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.card h2 small{font-weight:400;color:var(--mut);font-size:12px}
+#map{height:620px;border-radius:10px}
+.side{display:flex;flex-direction:column;gap:12px}
+.hb{display:grid;grid-template-columns:130px minmax(0,1fr) 42px;gap:8px;align-items:center;font-size:13px;padding:3px 4px;border-radius:6px;cursor:pointer}
+.hb:hover{background:#f2f5f9}.hb.sel{background:#e6effa}
+.hb .t{height:12px;background:#edf0f4;border-radius:3px;overflow:hidden}.hb .t i{display:block;height:100%;border-radius:3px}
+.hb .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.hb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:7px 6px;cursor:pointer;white-space:nowrap;position:sticky;top:0;background:#fff}
+td{border-bottom:1px solid #f0f2f5;padding:7px 6px;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fc}
+.tbl{max-height:420px;overflow:auto}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pp{font-size:13px;max-width:330px}.pp h4{margin:0 0 2px;font-size:14px}.pp .m{color:var(--mut);font-size:12px;margin-bottom:6px}
+.pp ul{margin:0;padding-left:16px;max-height:220px;overflow:auto}.pp li{margin:3px 0}.pp a{color:var(--blue)}
+.mc{background:rgba(15,39,66,.85);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border:3px solid rgba(255,255,255,.8);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.plan .r{display:grid;grid-template-columns:130px minmax(0,1fr) 130px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.plan .t{height:10px;background:#edf0f4;border-radius:4px;overflow:hidden}.plan .t i{display:block;height:100%}
+.mut{color:var(--mut);font-size:12px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid,.row2{grid-template-columns:1fr}#map{height:480px}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -55,34 +80,54 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </form></div>
 
 <div id="app">
-<header>
-  <h1>AGS Sales Map</h1>
-  <span id="layers"></span>
-  <label>Priority <select id="fPri"><option value="">All</option></select></label>
-  <label>Region <select id="fReg"><option value="">All</option></select></label>
-  <input type="search" id="fQ" placeholder="Find company or person">
-  <span id="count"></span>
-</header>
-<main>
-  <div id="map"></div>
-  <aside>
-    <div class="tabs"><button id="tPlace">Place</button><button id="tPlan" class="on">Plan</button></div>
-    <div id="pPlace" hidden><p class="muted">Click a pin to see the company and its contacts.</p></div>
-    <div id="pPlan"></div>
-  </aside>
-</main>
+<div class="top"><h1>AGS Sales Map</h1><span class="sub" id="built"></span><span class="sp"></span><span class="sub">Zoom or pan the map, click a bar or a row: everything filters together.</span></div>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi" style="--c:var(--green)"><div class="l">Billed latest week</div><div class="v" id="kBill"></div><div class="gbar"><i id="kBar"></i></div><div class="s" id="kBillS"></div></div>
+    <div class="kpi" style="--c:var(--amber)"><div class="l">Still to find / week</div><div class="v" id="kGap"></div><div class="s">to the $60K weekly goal</div></div>
+    <div class="kpi" style="--c:var(--navy)"><div class="l">Companies in view</div><div class="v" id="kCo"></div><div class="s" id="kCoS"></div></div>
+    <div class="kpi" style="--c:var(--green)"><div class="l">Clients in view</div><div class="v" id="kCl"></div><div class="s">active + past</div></div>
+    <div class="kpi" style="--c:var(--blue)"><div class="l">Prospects in view</div><div class="v" id="kPr"></div><div class="s" id="kPrS"></div></div>
+    <div class="kpi" style="--c:var(--purple)"><div class="l">Contacts in view</div><div class="v" id="kPe"></div><div class="s" id="kPeS"></div></div>
+  </div>
+
+  <div class="filters">
+    <span id="chips"></span>
+    <select id="fPri"><option value="">Any priority</option></select>
+    <select id="fStage"><option value="">Any contact stage</option></select>
+    <input type="search" id="fQ" placeholder="Search company, city or person">
+    <span class="active" id="act"></span>
+    <button class="reset" id="reset">Reset all</button>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h2>Map <small id="mapNote"></small></h2><div id="map"></div></div>
+    <div class="side">
+      <div class="card"><h2>By region <small>click to filter</small></h2><div id="cReg"></div></div>
+      <div class="card"><h2>Top cities in view <small>click to zoom</small></h2><div id="cCity"></div></div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card"><h2>Companies in view <small id="tblN"></small></h2><div class="tbl"><table><thead><tr>
+      <th data-k="account">Company</th><th data-k="type">Type</th><th data-k="city">City</th><th data-k="priority">Priority</th><th data-k="n" class="num">Contacts</th><th data-k="last_touch">Last email</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+    <div class="card plan"><h2>Clients: latest week vs target <small id="planN"></small></h2><div id="plan"></div>
+      <h2 style="margin-top:14px">Systems <small>$25K a week each</small></h2><div id="sys"></div></div>
+  </div>
+</div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
 <script>
 (() => {
-const TYPES = [['Client', 'Clients', '#2e7d32', true], ['Past client', 'Past clients', '#8e44ad', true], ['Prospect', 'Prospects', '#1f6fc5', true], ['Archive 2024', 'Old Salesforce list', '#8a8f98', false]];
+const TYPES = [['Client', 'Clients', '#2e9d57', true], ['Past client', 'Past clients', '#8e44ad', true], ['Prospect', 'Prospects', '#1f6fc5', true], ['Archive 2024', 'Old Salesforce list', '#8a8f98', false]];
 const COL = Object.fromEntries(TYPES.map((t) => [t[0], t[2]]));
-const RANK = {'Client': 0, 'Past client': 1, 'Prospect': 2, 'Archive 2024': 3};
+const LBL = {'Client': 'Client', 'Past client': 'Past client', 'Prospect': 'Prospect', 'Archive 2024': 'Old SF list'};
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const money = (v) => v == null ? '' : '$' + Math.round(Number(v)).toLocaleString('en-CA');
+const fmt = (n) => Number(n).toLocaleString('en-CA');
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 async function decrypt(pw) {
@@ -90,131 +135,168 @@ async function decrypt(pw) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
   const gz = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(enc.iv)}, key, b64(enc.ct));
-  const txt = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  return JSON.parse(txt);
+  return JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }
-
-async function open(pw, remember) {
+async function unlock(pw, remember) {
   $('err').textContent = 'Opening…';
-  try {
-    const data = await decrypt(pw);
-    if (remember) localStorage.setItem('agsSalesMapPw', pw);
-    $('lock').style.display = 'none'; $('app').style.display = 'flex';
-    start(data);
-  } catch (e) {
-    localStorage.removeItem('agsSalesMapPw');
-    $('err').textContent = 'Wrong password, or the map could not load.';
-  }
+  let data;
+  try { data = await decrypt(pw); } catch (e) { localStorage.removeItem('agsSalesMapPw'); $('err').textContent = 'Wrong password, or the map could not load.'; return; }
+  if (remember) localStorage.setItem('agsSalesMapPw', pw);
+  $('lock').style.display = 'none'; $('app').style.display = 'block';
+  start(data);
 }
-$('f').addEventListener('submit', (e) => { e.preventDefault(); open($('pw').value.trim(), $('rem').checked); });
-const saved = localStorage.getItem('agsSalesMapPw');
-if (saved) open(saved, true);
+$('f').addEventListener('submit', (e) => { e.preventDefault(); unlock($('pw').value.trim(), $('rem').checked); });
+if (localStorage.getItem('agsSalesMapPw')) unlock(localStorage.getItem('agsSalesMapPw'), true);
 
 function start(D) {
-  const st = {layers: new Set(TYPES.filter((t) => t[3]).map((t) => t[0])), pri: '', reg: '', q: ''};
   const byPlace = new Map();
   for (const r of D.people) { if (!r.place) continue; if (!byPlace.has(r.place)) byPlace.set(r.place, []); byPlace.get(r.place).push(r); }
+  for (const p of D.places) { p.ppl = byPlace.get(p.id) || []; p.n = p.ppl.length; p.stages = new Set(p.ppl.map((r) => r.stage).filter(Boolean)); }
+  const DEF = () => new Set(TYPES.filter((t) => t[3]).map((t) => t[0]));
+  const st = {types: DEF(), pri: '', stage: '', q: '', region: '', sort: ['n', -1]};
+  $('built').textContent = 'Data updated ' + D.built;
 
-  // controls
-  for (const [t, label, col, on] of TYPES) {
-    const l = el('label'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = on;
-    cb.onchange = () => { cb.checked ? st.layers.add(t) : st.layers.delete(t); draw(); };
-    const d = el('span', 'dot'); d.style.background = col; l.append(cb, d, document.createTextNode(label)); $('layers').append(l);
-  }
-  const fill = (id, vals) => { for (const v of vals) $(id).append(new Option(v, v)); };
-  fill('fPri', [...new Set(D.places.map((p) => p.priority))].filter((v) => v && v !== '-').sort());
-  fill('fReg', [...new Set(D.places.map((p) => p.region))].filter(Boolean).sort());
-  $('fPri').onchange = (e) => { st.pri = e.target.value; draw(); };
-  $('fReg').onchange = (e) => { st.reg = e.target.value; draw(); };
-  let qt; $('fQ').oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value.trim().toLowerCase(); draw(); }, 200); };
+  // ---- filter controls
+  TYPES.forEach(([t, label, col]) => {
+    const c = el('button', 'chip' + (st.types.has(t) ? ' on' : '')); c.type = 'button'; const d = el('span', 'd'); d.style.background = col;
+    c.append(d, document.createTextNode(label));
+    c.onclick = () => { st.types.has(t) ? st.types.delete(t) : st.types.add(t); c.classList.toggle('on'); refilter(); };
+    $('chips').append(c);
+  });
+  for (const v of [...new Set(D.places.map((p) => p.priority))].filter((v) => v && v !== '-').sort()) $('fPri').append(new Option('Priority ' + v, v));
+  for (const v of [...new Set(D.people.map((r) => r.stage))].filter(Boolean).sort()) $('fStage').append(new Option('Stage: ' + v, v));
+  $('fPri').onchange = (e) => { st.pri = e.target.value; refilter(); };
+  $('fStage').onchange = (e) => { st.stage = e.target.value; refilter(); };
+  let qt; $('fQ').oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value.trim().toLowerCase(); refilter(!!st.q); }, 250); };
 
-  // map
-  const map = L.map('map', {preferCanvas: true}).setView([43.65, -79.9], 8);
-  const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19, attribution: 'Imagery &copy; Esri'});
+  // ---- map
+  const map = L.map('map', {zoomControl: true});
+  const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: 'Imagery &copy; Esri'});
   L.control.layers({'Street map': street, 'Satellite': sat}, null, {position: 'topright'}).addTo(map);
   L.control.scale({imperial: false}).addTo(map);
-  const cluster = L.markerClusterGroup({maxClusterRadius: 45, showCoverageOnHover: false});
+  const home = () => map.fitBounds([[42.2, -83.2], [44.6, -78.4]]);
+  home();
+  $('reset').onclick = () => {
+    st.types = DEF(); st.pri = st.stage = st.q = st.region = '';
+    document.querySelectorAll('#chips .chip').forEach((c, i) => c.classList.toggle('on', TYPES[i][3]));
+    $('fPri').value = ''; $('fStage').value = ''; $('fQ').value = ''; refilter(); home();
+  };
+  const cluster = L.markerClusterGroup({maxClusterRadius: 50, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
+    iconCreateFunction: (c) => { const n = c.getChildCount(); const s = n < 10 ? 32 : n < 50 ? 40 : n < 200 ? 48 : 56;
+      return L.divIcon({html: '<div class="mc" style="width:' + s + 'px;height:' + s + 'px">' + n + '</div>', className: '', iconSize: [s, s]}); }});
   map.addLayer(cluster);
-
-  function visible() {
-    return D.places.filter((p) => {
-      if (!st.layers.has(p.type)) return false;
-      if (st.pri && p.priority !== st.pri) return false;
-      if (st.reg && p.region !== st.reg) return false;
-      if (st.q) {
-        if ((p.account + ' ' + p.city).toLowerCase().includes(st.q)) return true;
-        return (byPlace.get(p.id) || []).some((r) => (r.name + ' ' + r.email).toLowerCase().includes(st.q));
-      }
-      return true;
-    });
+  const markers = new Map();
+  for (const p of D.places) {
+    const m = L.circleMarker([p.lat + (Math.random() - .5) * .003, p.lon + (Math.random() - .5) * .003],
+      {radius: Math.min(12, 6 + Math.sqrt(p.n)), color: '#fff', weight: 2, fillColor: COL[p.type], fillOpacity: .95});
+    m.bindTooltip(p.account + ' · ' + p.city);
+    m.bindPopup(() => popup(p), {maxWidth: 360});
+    markers.set(p.id, m);
   }
-  function draw() {
-    cluster.clearLayers();
-    const vis = visible();
-    const ms = vis.map((p) => {
-      const n = (byPlace.get(p.id) || []).length;
-      const m = L.circleMarker([p.lat + (Math.random() - .5) * 0.004, p.lon + (Math.random() - .5) * 0.004], {
-        radius: Math.min(11, 5 + Math.sqrt(n)), color: '#fff', weight: 1.5, fillColor: COL[p.type], fillOpacity: .95});
-      m.bindTooltip(p.account + ' · ' + p.city + (n ? ' · ' + n + ' contacts' : ''));
-      m.on('click', () => showPlace(p));
-      return m;
-    });
-    cluster.addLayers(ms);
-    $('count').textContent = vis.length + ' companies, ' + vis.reduce((s, p) => s + (byPlace.get(p.id) || []).length, 0) + ' contacts';
-    if (st.q && vis.length) map.fitBounds(L.latLngBounds(vis.map((p) => [p.lat, p.lon])).pad(0.3), {maxZoom: 12});
+  function popup(p) {
+    const d = el('div', 'pp'); d.append(el('h4', null, p.account));
+    d.append(el('div', 'm', [LBL[p.type] || p.type, p.city + (p.province ? ', ' + p.province : ''), p.priority && p.priority !== '-' ? 'Priority ' + p.priority : '', p.status, p.last_touch ? 'Last email ' + p.last_touch : '', p.next_date ? 'Next action ' + p.next_date : ''].filter(Boolean).join(' · ')));
+    if (p.note) d.append(el('div', 'm', p.note));
+    const ul = el('ul');
+    for (const r of p.ppl.slice(0, 40)) {
+      const li = el('li'); li.append(el('b', null, r.name)); if (r.title) li.append(document.createTextNode(', ' + r.title));
+      if (r.email) { li.append(el('br')); const a = el('a', null, r.email); a.href = 'mailto:' + r.email; li.append(a); }
+      if (r.phone) li.append(document.createTextNode(' · ' + r.phone));
+      if (r.stage) li.append(document.createTextNode(' · ' + r.stage));
+      ul.append(li);
+    }
+    if (p.n) d.append(ul); else d.append(el('div', 'm', 'No contacts yet'));
+    return d;
   }
 
-  // side panel
-  const tab = (t) => { $('tPlace').classList.toggle('on', t === 'place'); $('tPlan').classList.toggle('on', t === 'plan'); $('pPlace').hidden = t !== 'place'; $('pPlan').hidden = t !== 'plan'; };
-  $('tPlace').onclick = () => tab('place'); $('tPlan').onclick = () => tab('plan');
-  const pill = (t, c) => { const s = el('span', 'pill', t); s.style.color = c; return s; };
-  function company(p, box) {
-    const co = el('div', 'co');
-    const h = el('div'); h.append(el('strong', null, p.account), pill(p.type === 'Archive 2024' ? 'Old SF list' : p.type, COL[p.type]));
-    if (p.priority && p.priority !== '-') h.append(pill('Priority ' + p.priority, '#667'));
-    co.append(h);
-    const meta = [p.city + (p.province ? ', ' + p.province : ''), p.status, p.last_touch ? 'Last email ' + p.last_touch : '', p.next_date ? 'Next action ' + p.next_date : '', p.hq ? 'Billing address' : ''].filter(Boolean).join(' · ');
-    co.append(el('div', 'muted', meta));
-    if (p.note) co.append(el('div', 'muted', p.note));
-    const ps = byPlace.get(p.id) || [];
-    for (const r of ps.slice(0, 50)) {
-      const d = el('div', 'person'); d.append(el('span', null, r.name + (r.title ? ', ' + r.title : '')));
-      if (r.email) { d.append(document.createTextNode(' · ')); const a = el('a', null, r.email); a.href = 'mailto:' + r.email; d.append(a); }
-      if (r.phone) d.append(document.createTextNode(' · ' + r.phone));
-      if (r.stage || r.last_touch) d.append(el('span', 'muted', ' · ' + [r.stage, r.last_touch ? 'last email ' + r.last_touch : ''].filter(Boolean).join(', ')));
-      co.append(d);
+  // ---- filtering
+  let filtered = [];
+  function match(p) {
+    if (!st.types.has(p.type)) return false;
+    if (st.pri && p.priority !== st.pri) return false;
+    if (st.region && p.region !== st.region) return false;
+    if (st.stage && !p.stages.has(st.stage)) return false;
+    if (st.q) return (p.account + ' ' + p.city).toLowerCase().includes(st.q) || p.ppl.some((r) => (r.name + ' ' + r.email + ' ' + (r.title || '')).toLowerCase().includes(st.q));
+    return true;
+  }
+  function refilter(zoomTo) {
+    filtered = D.places.filter(match);
+    cluster.clearLayers(); cluster.addLayers(filtered.map((p) => markers.get(p.id)));
+    if (zoomTo && filtered.length) map.fitBounds(L.latLngBounds(filtered.map((p) => [p.lat, p.lon])).pad(.2), {maxZoom: 12});
+    activeTags(); update();
+  }
+  function activeTags() {
+    const a = $('act'); a.replaceChildren();
+    const add = (txt, clear) => { const t = el('span', 'tag', txt); t.onclick = () => { clear(); refilter(); }; a.append(t); };
+    if (st.region) add('Region: ' + st.region, () => { st.region = ''; home(); });
+    if (st.pri) add('Priority ' + st.pri, () => { st.pri = ''; $('fPri').value = ''; });
+    if (st.stage) add('Stage: ' + st.stage, () => { st.stage = ''; $('fStage').value = ''; });
+    if (st.q) add('Search: ' + st.q, () => { st.q = ''; $('fQ').value = ''; });
+  }
+
+  // ---- everything that follows the map view
+  function update() {
+    const b = map.getBounds();
+    const inView = filtered.filter((p) => b.contains([p.lat, p.lon]));
+    const cnt = (t) => inView.filter((p) => p.type === t).length;
+    $('kCo').textContent = fmt(inView.length); $('kCoS').textContent = 'of ' + fmt(filtered.length) + ' matching filters';
+    $('kCl').textContent = fmt(cnt('Client') + cnt('Past client'));
+    $('kPr').textContent = fmt(cnt('Prospect'));
+    $('kPrS').textContent = 'priority A: ' + inView.filter((p) => p.type === 'Prospect' && p.priority === 'A').length + (cnt('Archive 2024') ? ' · + ' + cnt('Archive 2024') + ' old SF' : '');
+    const ppl = inView.reduce((s, p) => s + p.n, 0), em = inView.reduce((s, p) => s + p.ppl.filter((r) => r.email).length, 0);
+    $('kPe').textContent = fmt(ppl); $('kPeS').textContent = fmt(em) + ' with email';
+    $('mapNote').textContent = inView.length + ' companies in this view';
+    bars($('cReg'), group(filtered, (p) => p.region), (k) => { st.region = st.region === k ? '' : k; refilter(!!st.region); if (!st.region) home(); }, st.region, '#0f2742');
+    bars($('cCity'), group(inView, (p) => p.city).slice(0, 10), (k) => { const ps = inView.filter((p) => p.city === k); map.fitBounds(L.latLngBounds(ps.map((p) => [p.lat, p.lon])).pad(.5), {maxZoom: 12}); }, '', '#1f6fc5');
+    table(inView);
+  }
+  function group(arr, f) { const m = new Map(); for (const p of arr) { const k = f(p) || 'Unknown'; m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); }
+  function bars(box, rows, onClick, sel, color) {
+    box.replaceChildren(); const max = Math.max(1, ...rows.map((r) => r[1]));
+    if (!rows.length) { box.append(el('div', 'mut', 'Nothing here with these filters.')); return; }
+    for (const [k, n] of rows) {
+      const r = el('div', 'hb' + (sel === k ? ' sel' : '')); const t = el('div', 't'), i = el('i'); i.style.width = (n / max * 100) + '%'; i.style.background = color; t.append(i);
+      r.append(el('div', 'nm', k), t, el('div', 'n', fmt(n))); r.title = k + ': ' + n + ' companies'; r.onclick = () => onClick(k); box.append(r);
     }
-    if (!ps.length) co.append(el('div', 'person muted', 'No contacts yet'));
-    box.append(co);
   }
-  function showPlace(p) {
-    const box = $('pPlace'); box.replaceChildren();
-    company(p, box);
-    const others = visible().filter((q) => q !== p && Math.abs(q.lat - p.lat) < 0.01 && Math.abs(q.lon - p.lon) < 0.01).sort((a, b) => RANK[a.type] - RANK[b.type]);
-    if (others.length) { box.append(el('h3', null, 'Also in ' + p.city + ' (' + others.length + ')')); for (const q of others.slice(0, 40)) company(q, box); }
-    tab('place');
-  }
-  function plan() {
-    const box = $('pPlan'); const s = D.summary[0] || {};
-    const k = el('div', 'kpis');
-    for (const [l, v] of [['Billed latest week', s.current], ['Client targets', s.target], ['Weekly goal', s.goal], ['Still to find', s.gap_to_goal]]) { const c = el('div', 'kpi'); c.append(el('div', 'l', l), el('div', 'v', money(v))); k.append(c); }
-    box.append(k, el('div', 'muted', 'Billed latest week = billing tracker, before HST. Data built ' + D.built + '.'));
-    box.append(el('h3', null, 'Systems ($25K a week each)'));
-    const t = el('table'); for (const x of D.systems) { const r = t.insertRow(); r.insertCell().textContent = x.system; r.insertCell().textContent = money(x.threshold); r.insertCell().textContent = x.state; } box.append(t);
-    box.append(el('h3', null, 'Each client: latest week vs target'));
-    for (const x of D.plan.filter((x) => Number(x.target) > 0)) {
-      const row = el('div', 'bar'); row.title = x.next_step || '';
-      const tr = el('div', 'track'), f = el('div', 'fill'); const pct = Math.min(100, Number(x.current) / Number(x.target) * 100 || 0);
-      f.style.width = pct + '%'; f.style.background = pct >= 100 ? '#2e7d32' : pct >= 60 ? '#1f6fc5' : '#d98a00'; tr.append(f);
-      row.append(el('div', null, String(x.client).replace(/ (Inc\.?|Canada|Systems|Logistics|Transportation.*|Limited)$/i, '')), tr, el('div', 'muted', money(x.current) + ' / ' + money(x.target)));
-      box.append(row);
+  document.querySelectorAll('th[data-k]').forEach((th) => th.onclick = () => { const k = th.dataset.k; st.sort = [k, st.sort[0] === k ? -st.sort[1] : (k === 'n' || k === 'last_touch' ? -1 : 1)]; update(); });
+  function table(rows) {
+    const [k, dir] = st.sort;
+    rows = rows.slice().sort((a, b) => { const x = a[k] ?? '', y = b[k] ?? ''; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * dir; });
+    $('tblN').textContent = rows.length > 300 ? 'first 300 of ' + rows.length : rows.length + ' companies';
+    const tb = $('tb'); tb.replaceChildren();
+    for (const p of rows.slice(0, 300)) {
+      const tr = tb.insertRow();
+      tr.insertCell().append(el('b', null, p.account));
+      const pc = tr.insertCell(); const s = el('span', 'pill', LBL[p.type] || p.type); s.style.background = COL[p.type]; pc.append(s);
+      tr.insertCell().textContent = p.city;
+      tr.insertCell().textContent = p.priority && p.priority !== '-' ? p.priority : '';
+      const n = tr.insertCell(); n.className = 'num'; n.textContent = p.n;
+      tr.insertCell().textContent = p.last_touch || '';
+      tr.onclick = () => { const m = markers.get(p.id); cluster.zoomToShowLayer(m, () => m.openPopup()); };
     }
-    if (D.unplaced && D.unplaced.length) box.append(el('h3', null, 'No city yet (' + D.unplaced.length + ')'), el('div', 'muted', D.unplaced.map((x) => x.account).join(', ')));
   }
-  plan(); draw();
+  map.on('moveend', update);
+
+  // ---- plan
+  const s = D.summary[0] || {};
+  $('kBill').textContent = money(s.current); $('kGap').textContent = money(s.gap_to_goal);
+  $('kBar').style.width = Math.min(100, s.current / s.goal * 100) + '%'; $('kBillS').textContent = Math.round(s.current / s.goal * 100) + '% of the $60K goal';
+  $('planN').textContent = 'billing tracker, before HST';
+  for (const x of D.plan.filter((x) => Number(x.target) > 0)) {
+    const r = el('div', 'r'); r.title = x.next_step || '';
+    const t = el('div', 't'), i = el('i'); const pct = Math.min(100, Number(x.current) / Number(x.target) * 100 || 0);
+    i.style.width = pct + '%'; i.style.background = pct >= 100 ? '#2e9d57' : pct >= 60 ? '#1f6fc5' : '#e0a100'; t.append(i);
+    r.append(el('div', null, String(x.client).replace(/ (Inc\.?|Canada|Systems|Logistics|Transportation.*|Limited)$/i, '')), t, el('div', 'mut', money(x.current) + ' of ' + money(x.target)));
+    $('plan').append(r);
+  }
+  for (const x of D.systems) {
+    const r = el('div', 'r'); const t = el('div', 't'), i = el('i'); const pct = Math.min(100, s.current / x.threshold * 100);
+    i.style.width = pct + '%'; i.style.background = x.state === 'Built' ? '#2e9d57' : x.state === 'Building' ? '#1f6fc5' : '#c9ced6'; t.append(i);
+    r.append(el('div', null, x.system), t, el('div', 'mut', x.state + ' · ' + money(x.threshold))); $('sys').append(r);
+  }
+  refilter();
 }
 })();
 </script>
